@@ -1,0 +1,3108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Wanaag Travel Agency Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Export libraries: jsPDF (PDF), AutoTable plugin, and SheetJS (Excel) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <!-- Use xlsx-js-style to allow styled Excel export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.min.js"></script>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #ea9af3 0%, #a1c4fd 100%);
+            --brand-green: #047847; /* logo green */
+            --brand-orange: #FFA200; /* logo orange */
+            --sidebar-bg: var(--brand-green);
+            --sidebar-text: #4b5563;
+            --sidebar-active-bg: #045b36; /* darker green for active */
+            --sidebar-active-text: #ffffff;
+            --main-bg: rgba(255,255,255,0.85);
+            --card-bg: #fff;
+            --card-shadow: 0 4px 24px #a1c4fd33;
+            --card-hover-shadow: 0 8px 32px #a1c4fd55;
+            --primary: #7c3aed;
+            --primary-light: #a1c4fd;
+            --text-main: #2d014d;
+            --footer: #7c3aed;
+            --input-bg: #f2f6fa;
+            --input-border: #e0e7ef;
+            --dropdown-bg: #fff;
+            --dropdown-text: #4b5563;
+            --dropdown-hover-bg: #f2f6fa;
+        }
+        body.dark-mode {
+            --bg-gradient: linear-gradient(135deg, #2d014d 0%, #1a1a2e 100%);
+            --sidebar-bg: #23233a;
+            --sidebar-text: #e0e7ef;
+            --sidebar-active-bg: linear-gradient(90deg, #7c3aed 0%, #23233a 100%);
+            --sidebar-active-text: #a1c4fd;
+            --main-bg: rgba(34,34,54,0.98);
+            --card-bg: #23233a;
+            --card-shadow: 0 4px 24px #1a1a2e99;
+            --card-hover-shadow: 0 8px 32px #7c3aed55;
+            --primary: #a1c4fd;
+            --primary-light: #7c3aed;
+            --text-main: #e0e7ef;
+            --footer: #a1c4fd;
+            --input-bg: #23233a;
+            --input-border: #7c3aed;
+            --dropdown-bg: #23233a;
+            --dropdown-text: #e0e7ef;
+            --dropdown-hover-bg: #2d014d;
+        }
+        body {
+            background: #f5f7fb;
+            font-family: 'Poppins', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            min-width: 100vw;
+            box-sizing: border-box;
+            color: var(--text-main);
+            transition: background 0.3s, color 0.3s;
+        }
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+            min-width: 100vw;
+            height: auto;
+            width: 100vw;
+            box-sizing: border-box;
+            overflow: hidden;
+            gap: 0;
+        }
+        .sidebar {
+            /* Wider sidebar */
+            background: var(--sidebar-bg);
+            border-radius: 0 0 0 0;
+            box-shadow: inset -1px 0 0 rgba(255,255,255,0.06), 0 0 12px rgba(0,0,0,0.18);
+            width: 260px;
+            padding: 0 0 24px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+        }
+        .sidebar .logo {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #fff;
+            margin: 24px auto 16px auto;
+            text-align: center;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: #ffffff; /* white background behind logo */
+            padding: 10px 12px;
+            border-radius: 10px;
+            width: 90%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        .sidebar .logo img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+        .sidebar .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 24px 14px 24px;
+            border-radius: 8px;
+            color: #fff;
+            font-family: 'Poppins', 'Inter', 'Roboto', Arial, sans-serif;
+            font-size: 1.05rem;
+            font-weight: 500;
+            letter-spacing: 0.2px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.18s, color 0.18s;
+            border: none;
+            background: none;
+            margin: 2px 0;
+            width: 100%;
+            justify-content: flex-start;
+        }
+        .sidebar .sidebar-link i {
+            font-size: 1.25rem;
+            min-width: 32px;
+            text-align: center;
+            color: #fff;
+        }
+        .sidebar .sidebar-link.active {
+            background: var(--sidebar-active-bg);
+            color: var(--sidebar-active-text);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.16), inset 0 0 0 1px rgba(0,0,0,0.06);
+        }
+        .sidebar .sidebar-link:hover:not(.active) {
+            background: #056d40; /* slightly lighter/darker green for hover */
+            color: #fff;
+        }
+        .sidebar .sidebar-link.active i, .sidebar .sidebar-link:hover i {
+            color: #fff;
+        }
+        .sidebar .sidebar-link .new-badge {
+            background: #ff4444;
+            color: #fff;
+            font-size: 0.7rem;
+            border-radius: 6px;
+            padding: 2px 6px;
+            margin-left: 6px;
+        }
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            min-height: 100vh;
+            height: auto;
+            overflow-y: auto;
+            box-sizing: border-box;
+            background: transparent;
+            border-radius: 0;
+            box-shadow: none;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: background 0.3s;
+        }
+        .topbar { display: none !important; }
+        .search-bar {
+            background: var(--input-bg);
+            border-radius: 12px;
+            padding: 8px 18px;
+            border: 1.5px solid var(--input-border);
+            width: 320px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-main);
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .search-bar input {
+            border: none;
+            outline: none;
+            background: transparent;
+            width: 100%;
+            font-size: 1.05rem;
+            color: var(--text-main);
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: relative;
+        }
+        .user-info .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--input-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #888;
+            cursor: pointer;
+            border: 2px solid var(--primary-light);
+            transition: border 0.2s;
+        }
+        .user-info .avatar:hover {
+            border: 2px solid var(--primary);
+        }
+        .user-info .name {
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 1.08rem;
+        }
+        .user-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 48px;
+            background: var(--dropdown-bg);
+            border-radius: 10px;
+            box-shadow: 0 4px 16px #a1c4fd44;
+            min-width: 180px;
+            z-index: 10;
+            padding: 12px 0;
+        }
+        .user-dropdown.active {
+            display: block;
+        }
+        .user-dropdown .dropdown-item {
+            padding: 10px 24px;
+            color: var(--dropdown-text);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.18s, color 0.18s;
+        }
+        .user-dropdown .dropdown-item:hover {
+            background: var(--dropdown-hover-bg);
+            color: var(--primary);
+        }
+        .section { display: none; }
+        .section.active { display: block; }
+        .card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            box-shadow: var(--card-shadow);
+            padding: 24px 20px;
+            margin-bottom: 18px;
+            transition: box-shadow 0.2s, transform 0.2s, background 0.3s;
+        }
+        .card:hover {
+            box-shadow: var(--card-hover-shadow);
+            transform: translateY(-2px) scale(1.01);
+        }
+        .card h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+        .card .big-number {
+            font-size: 2.6rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        .pie-chart, .line-chart {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto;
+            display: block;
+        }
+        .ml-risk-legend {
+            margin-top: 18px;
+            font-size: 1rem;
+            color: var(--text-main);
+        }
+        .ml-risk-legend span {
+            display: inline-block;
+            margin-right: 18px;
+            font-size: 1rem;
+        }
+        .ml-risk-legend .normal {
+            color: #00bcd4;
+        }
+        .ml-risk-legend .abnormal {
+            color: #6c63ff;
+        }
+        .screening-legend {
+            margin-top: 10px;
+            font-size: 0.98rem;
+            color: var(--text-main);
+        }
+        .screening-legend span {
+            margin-right: 18px;
+        }
+        .footer {
+            width: 100%;
+            text-align: center;
+            padding: 18px 0 8px 0;
+            color: var(--footer);
+            font-size: 1rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            opacity: 0.8;
+            margin-top: 32px;
+        }
+        @media (max-width: 1100px) {
+            .dashboard-container { flex-direction: column; }
+            .sidebar { width: 100vw; height: auto; min-height: unset; max-height: unset; border-radius: 0 0 18px 18px; }
+            .main-content { height: auto; min-height: unset; border-radius: 18px; }
+        }
+        #settingsSection .profile-form, #settingsSection .password-form {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #e0e7ef44;
+            padding: 24px 20px;
+            margin-bottom: 18px;
+            max-width: 400px;
+        }
+        #settingsSection label {
+            font-weight: 500;
+            color: #2d014d;
+            margin-bottom: 6px;
+            display: block;
+            text-align: center;
+            width: 100%;
+        }
+        #settingsSection input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+            margin-bottom: 14px;
+            outline: none;
+            transition: border 0.2s;
+        }
+        #settingsSection input:focus {
+            border-color: #00bcd4;
+        }
+        #settingsSection button {
+            background: #00bcd4;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 0;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background 0.2s, color 0.2s;
+            width: 100%;
+        }
+        #settingsSection button:hover {
+            background: #2d014d;
+            color: #fff;
+        }
+        body.modal-open .dashboard-container {
+            filter: blur(4px);
+            pointer-events: none;
+            user-select: none;
+        }
+        #dropArea.dragover {
+            border-color: #7c3aed;
+            background: #eae6fa;
+        }
+        #previewImage img {
+            max-width: 120px;
+            max-height: 120px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px #a1c4fd33;
+        }
+        @keyframes zoomInModal {
+            from { transform: translate(-50%,-50%) scale(0.8); opacity: 0; }
+            to { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+        }
+        #uploadModal.show {
+            display: block !important;
+            animation: zoomInModal 0.3s cubic-bezier(.4,2,.6,1);
+            transform: translate(-50%,-50%) scale(1) !important;
+            opacity: 1;
+        }
+        #closeUploadModal {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            font-size: 1.5rem;
+            color: #7c3aed;
+            background: none;
+            border: none;
+            z-index: 10;
+            transition: color 0.2s;
+        }
+        #closeUploadModal:hover {
+            color: #dc3545;
+        }
+        .custom-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(44,1,77,0.45);
+            z-index: 2000;
+            backdrop-filter: blur(4px);
+        }
+        .custom-modal-content {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%,-50%) scale(0.8);
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(44,1,77,0.18);
+            min-width: 350px; max-width: 95vw;
+            padding: 32px 32px 24px 32px;
+            transition: transform 0.25s cubic-bezier(.4,2,.6,1);
+            animation: zoomInModal 0.3s cubic-bezier(.4,2,.6,1);
+        }
+        .custom-modal.show .custom-modal-content {
+            transform: translate(-50%,-50%) scale(1);
+        }
+        .custom-modal-close {
+            position: absolute;
+            top: 12px; right: 12px;
+            font-size: 1.5rem;
+            color: #7c3aed;
+            background: none;
+            border: none;
+            z-index: 10;
+            transition: color 0.2s;
+        }
+        .custom-modal-close:hover { color: #dc3545; }
+        #profileModal .form-control {
+            border-radius: 8px;
+            border: 1.5px solid #e0e7ef;
+            margin-bottom: 8px;
+        }
+        #profileModal label {
+            font-weight: 500;
+            color: #2d014d;
+            margin-bottom: 4px;
+        }
+        #profileModal .btn-sm {
+            padding: 4px 12px;
+            font-size: 0.95rem;
+        }
+        #profileModal .btn-danger {
+            background: #ff4444;
+            border: none;
+        }
+        #profileModal .btn-danger:hover {
+            background: #dc3545;
+        }
+        .profile-modal-modern { box-shadow: 0 8px 32px #7c3aed22; border-radius: 22px; border: none; }
+        .profile-modal-left { background: linear-gradient(135deg,#a1c4fd 0%,#ea9af3 100%); border-top-left-radius:22px; border-bottom-left-radius:22px; }
+        .profile-photo-wrapper:hover .profile-photo-edit-btn { background: #7c3aed; color: #fff; }
+        .profile-photo-edit-btn:hover { background: #7c3aed !important; color: #fff !important; }
+        .profile-modal-form { background: #fff; border-top-right-radius:22px; border-bottom-right-radius:22px; }
+        .profile-input { border-radius: 8px; border: 1.5px solid #e0e7ef; margin-bottom: 4px; font-size: 1.05rem; }
+        .profile-input:focus { border-color: #7c3aed; box-shadow: 0 0 0 2px #a1c4fd33; }
+        @media (max-width: 700px) {
+          .profile-modal-modern { max-width:98vw; min-width:0; }
+          .profile-modal-form, .profile-modal-left { padding: 24px 10px; }
+          .profile-modal-form { border-radius:0 0 22px 22px; }
+          .profile-modal-left { border-radius:22px 22px 0 0; }
+          .row.g-0 { flex-direction:column; }
+          .row.g-0 > div[style*='width:2px'] { display:none; }
+        }
+        .report-badge {
+            display:inline-block;
+            padding:4px 16px;
+            border-radius:8px;
+            font-size:1rem;
+            font-weight:600;
+            color:#fff;
+            margin:0 2px;
+            min-width:90px;
+            text-align:center;
+        }
+        .report-badge.screened { background:#198754; }
+        .report-badge.pending { background:#ffc107; color:#222; }
+        .report-badge.notscreened { background:#6c757d; }
+        .report-badge.normal { background:#00bcd4; }
+        .report-badge.abnormal { background:#dc3545; }
+        .report-badge.high { background:#ffc107; color:#222; }
+        .report-badge.low { background:#198754; }
+        #reportsModalBody .table th, #reportsModalBody .table td {
+            vertical-align: middle;
+            font-size:1.08rem;
+        }
+        #reportsModalBody .table th {
+            font-weight:700;
+            color:#23233a;
+            background:#f8f9fa;
+            border-bottom:2px solid #e0e7ef;
+        }
+        #reportsModalBody .table {
+            border-radius:12px;
+            overflow:hidden;
+            margin-bottom:0;
+        }
+        #reportsModalBody .table-responsive {
+            border-radius:12px;
+            overflow:hidden;
+        }
+        #reportsCenterBackdrop { display:none; position:fixed; inset:0; background: rgba(0,0,0,0.45); z-index: 4000; }
+        #reportsCenterModal { display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); width:min(1100px,96vw); max-height:90vh; overflow:auto; background:#fff; border-radius:18px; box-shadow: 0 12px 36px rgba(0,0,0,0.3); z-index: 4001; }
+        #reportsCenterModal .modal-header { position:sticky; top:0; background:#fff; z-index:1; border-bottom:1px solid #eee; }
+        .table-sticky thead th { position: sticky; top: 0; background: #fff; z-index: 2; }
+        tfoot th { background:#f8f9fa; font-weight: 600; }
+        .report-table td, .report-table th { font-size: 0.875rem; vertical-align: middle; }
+        .report-table td.num, .report-table th.num { white-space: nowrap; text-align: right; }
+        .report-table td.nowrap, .report-table th.nowrap { white-space: nowrap; }
+        .report-table td.truncate, .report-table th.truncate { max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        /* Invoice responsive fit in dashboard */
+        #invoiceSection .card { border-radius: 14px; background:#fff; box-shadow: 0 8px 22px rgba(31,38,135,0.08); width: 100%; }
+        #invoiceSection .form-label { margin-bottom: 4px; }
+        @media (max-width: 1200px) {
+            #invoiceSection .container { padding-left: 12px !important; padding-right: 12px !important; }
+        }
+        @media (max-width: 992px) {
+            #invoiceSection .row.g-3 { --bs-gutter-x: .75rem; --bs-gutter-y: .75rem; }
+            #invoiceSection .row.g-4 { --bs-gutter-x: .75rem; --bs-gutter-y: .75rem; }
+        }
+        /* Hide sidebar on small screens and let content fill full width */
+        @media (max-width: 992px) {
+            .dashboard-container { display: block; }
+            .sidebar { display: none !important; }
+            .main-content { width: 100% !important; }
+        }
+    </style>
+</head>
+<body>
+    <script>
+    if (!localStorage.getItem('token')) {
+        window.location.replace('/');
+    }
+    </script>
+    <div class="dashboard-container">
+    <div class="sidebar">
+            <div class="logo"><img src="{{ url_for('static', filename='logo.png') }}" alt="Wanaag Logo"></div>
+            <button class="sidebar-link active" data-default="true" data-section="dashboardSection"><i class="fas fa-gauge"></i> Dashboard</button>
+            <button class="sidebar-link" data-section="ticketSalesSection"><i class="fas fa-ticket-alt"></i> Ticket Sales</button>
+            <button class="sidebar-link" data-section="visaProcessingSection"><i class="fas fa-passport"></i> Visa Processing</button>
+            <button class="sidebar-link" data-section="cargoSection"><i class="fas fa-boxes-stacked"></i> Cargo</button>
+            <button class="sidebar-link" data-section="transportSection"><i class="fas fa-car"></i> Transportation</button>
+            <button class="sidebar-link" data-section="reportsSection"><i class="fas fa-chart-line"></i> Reports</button>
+            <button class="sidebar-link" data-section="invoiceSection"><i class="fas fa-file-invoice"></i> Invoice</button>
+            <button class="sidebar-link" data-section="receiptsSection"><i class="fas fa-receipt"></i> Receipts</button>
+          
+            <button class="sidebar-link" data-section="financialSection"><i class="fas fa-coins"></i> Financial</button>
+            <button class="sidebar-link" data-section="profileSection"><i class="fas fa-user"></i> Profile</button>
+            <button class="sidebar-link" id="homeManagerBtn"><i class="fas fa-house"></i> Home Manager</button>
+             <div style="flex:1;"></div>
+            <button class="sidebar-link" id="logoutBtn" style="margin-bottom:10px;color:#ff4444;"><i class="fas fa-sign-out-alt"></i> Log Out</button>
+     </div>
+     <div class="main-content" style="width:100%">
+         <div class="topbar d-flex align-items-center justify-content-between px-4 py-3" style="display:none;background:#fff;border-radius:0 0 18px 18px;box-shadow:0 2px 8px #e0e7ef33;">
+             <div class="fw-bold fs-5">Wanaag Travel Agency Admin <span style="color:#7c3aed"></span> </div>
+             <div class="d-flex align-items-center gap-3">
+                 <div class="input-group" style="width:260px;">
+                     <span class="input-group-text bg-light border-0"><i class="fas fa-search"></i></span>
+                     <input type="text" class="form-control border-0 bg-light" placeholder="Search customers">
+                 </div>
+                 <button class="btn btn-link text-dark"><i class="fas fa-bell"></i></button>
+                 <button id="themeToggle" class="btn btn-link text-dark" title="Toggle dark/light mode" style="font-size:1.3rem;" tabindex="0"><i id="themeIcon" class="fas fa-moon"></i></button>
+                 <button id="topbarLogoutBtn" class="btn btn-link text-danger" title="Log out" style="font-size:1.2rem;"><i class="fas fa-sign-out-alt"></i></button>
+                 <div class="avatar" id="avatarBtn" style="width:38px;height:38px;background:#f2f6fa;border-radius:50%;display:flex;align-items:center;justify-content:center;"><i class="fas fa-user"></i></div>
+             </div>
+                         </div>
+         <div id="dashboardSection" class="section active">
+            <div class="container-fluid mt-4">
+             <div class="row g-3">
+                 <div class="col-md-3">
+                     <div class="card shadow-sm p-3 text-center animate__animated animate__fadeInDown">
+                         <div class="fw-bold text-secondary">Total Bookings</div>
+                        <div class="fs-3 fw-bold text-primary" id="kpiBookings">--</div>
+                        <div class="text-success small" id="kpiBookingsTrend">&nbsp;</div>
+                     </div>
+                 </div>
+                 <div class="col-md-3">
+                     <div class="card shadow-sm p-3 text-center animate__animated animate__fadeInDown animate__delay-1s">
+                         <div class="fw-bold text-secondary">Active Trips</div>
+                        <div class="fs-3 fw-bold text-info" id="kpiTrips">--</div>
+                        <div class="text-danger small" id="kpiTripsTrend">&nbsp;</div>
+                     </div>
+                         </div>
+                 <div class="col-md-3">
+                     <div class="card shadow-sm p-3 text-center animate__animated animate__fadeInDown animate__delay-2s">
+                         <div class="fw-bold text-secondary">Pending Visas</div>
+                        <div class="fs-3 fw-bold" style="color:#ff9800;" id="kpiVisas">--</div>
+                        <div class="text-warning small" id="kpiVisasTrend">&nbsp;</div>
+                     </div>
+                 </div>
+                 <div class="col-md-3">
+                     <div class="card shadow-sm p-3 text-center animate__animated animate__fadeInDown animate__delay-3s">
+                         <div class="fw-bold text-secondary">Vehicles Available</div>
+                        <div class="fs-3 fw-bold" style="color:#4caf50;" id="kpiVehicles">--</div>
+                        <div class="text-success small" id="kpiVehiclesTrend">&nbsp;</div>
+                     </div>
+                 </div>
+             </div>
+             <div class="row g-3 mt-2">
+                 <div class="col-md-5">
+                     <div class="card shadow-sm p-3 animate__animated animate__fadeInLeft">
+                         <div class="fw-bold mb-2">Bookings Distribution</div>
+                         <canvas id="pieChart" style="height:220px;"></canvas>
+                         <div class="d-flex justify-content-around mt-3">
+                             <span class="badge bg-info">Flights</span>
+                             <span class="badge bg-danger">Hotels</span>
+                             <span class="badge bg-warning text-dark">Tours</span>
+                             <span class="badge bg-success">Cargo</span>
+                 </div>
+             </div>
+                 </div>
+                 <div class="col-md-7">
+                     <div class="card shadow-sm p-3 animate__animated animate__fadeInRight">
+                         <div class="fw-bold mb-2">Monthly Bookings</div>
+                         <canvas id="lineChart" style="height:220px;"></canvas>
+             </div>
+                 </div>
+             </div>
+             <div class="row g-3 mt-2">
+                 <div class="col-12">
+                     <div class="card shadow-sm p-3 animate__animated animate__fadeInUp">
+                         <div class="fw-bold mb-2">Recent Activities</div>
+                         <div class="table-responsive">
+                             <table class="table table-hover align-middle">
+                                 <thead class="table-light">
+                                     <tr>
+                                         <th>#</th>
+                                         <th>Type</th>
+                                         <th>Customer</th>
+                                         <th>Date</th>
+                                         <th>Status</th>
+                                         <th>Amount</th>
+                                     </tr>
+                                 </thead>
+                                 <tbody>
+                                     <tr>
+                                         <td>1</td>
+                                         <td>Flight</td>
+                                         <td>Ahmed Noor</td>
+                                         <td>2025-09-15</td>
+                                         <td><span class="badge bg-success">Confirmed</span></td>
+                                         <td>$450</td>
+                                     </tr>
+                                     <tr>
+                                         <td>2</td>
+                                         <td>Hotel</td>
+                                         <td>Mary Smith</td>
+                                         <td>2025-09-10</td>
+                                         <td><span class="badge bg-warning text-dark">Pending</span></td>
+                                         <td>$320</td>
+                                     </tr>
+                                     <tr>
+                                         <td>3</td>
+                                         <td>Visa</td>
+                                         <td>Ali Warsame</td>
+                                         <td>2025-09-08</td>
+                                         <td><span class="badge bg-info">Processing</span></td>
+                                         <td>$80</td>
+                                     </tr>
+                                     <tr>
+                                         <td>4</td>
+                                         <td>Vehicle</td>
+                                         <td>Fatima Ali</td>
+                                         <td>2025-09-05</td>
+                                         <td><span class="badge bg-secondary">Returned</span></td>
+                                         <td>$120</td>
+                                     </tr>
+                                 </tbody>
+                             </table>
+                 </div>
+             </div>
+                 </div>
+                 <div class="col-12">
+                     <div style="display:flex;justify-content:center;align-items:center;min-height:80vh;width:100%;">
+                        
+                              <!-- Profile form removed as requested -->
+                          </div>
+                      </div>
+                  </div>
+              </div>
+              <div class="footer">
+                &copy; 2025 Wanaag Travel Agency Dashboard. All rights reserved.
+              </div>
+          </div>
+          </div>
+        <!-- Feature Sections (placeholders) -->
+        <div class="section" id="ticketSalesSection" style="display:none;">
+            <div class="container py-4">
+            <div class="card p-3 w-100">
+                    <h4 class="mb-3">Ticket Sales - Create Booking</h4>
+                    <form id="ticketCreateForm">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Names</label>
+                                <input required id="tc_names" type="text" class="form-control" placeholder="Full name">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Route</label>
+                                <input required id="tc_route" type="text" class="form-control" placeholder="e.g., MOG → DXB">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Contact Person/ CO</label>
+                                <input id="tc_contact" type="text" class="form-control" placeholder="Contact person or company">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">PNR / Ref No</label>
+                                <input id="tc_pnr" type="text" class="form-control" placeholder="PNR/Ref">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Airline / FAC / Agency</label>
+                                <input id="tc_airline" type="text" class="form-control" placeholder="Carrier or agency">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Net Fare</label>
+                                <input id="tc_netFare" type="number" step="0.01" min="0" class="form-control" placeholder="0.00">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Paid</label>
+                                <input id="tc_paid" type="number" step="0.01" min="0" class="form-control" placeholder="0.00">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">CMM</label>
+                                <input id="tc_cmm" type="number" step="0.01" min="0" class="form-control" placeholder="0.00">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Total Paid</label>
+                                <input id="tc_totalPaid" type="number" class="form-control" placeholder="0.00" readonly>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Date of Issue</label>
+                                <input id="tc_issue" type="date" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Date of Departure</label>
+                                <input id="tc_departure" type="date" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Return Date</label>
+                                <input id="tc_return" type="date" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Telephone</label>
+                                <input id="tc_phone" type="text" class="form-control" placeholder="+252 ...">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Payment Status</label>
+                                <select id="tc_status" class="form-select">
+                                    <option value="Paid">Paid</option>
+                                    <option value="Partially Paid">Partially Paid</option>
+                                    <option value="Unpaid">Unpaid</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2 mt-3">
+                            <button type="reset" class="btn btn-light">Reset</button>
+                            <button type="submit" class="btn btn-primary">Save Booking</button>
+                        </div>
+                    </form>
+                </div>
+             </div>
+         </div>
+        <div class="section" id="cargoSection" style="display:none;">
+            <div class="container py-4">
+                <div class="card p-4">
+                    <h4 class="mb-3">Cargo - Create</h4>
+                    <form id="createCargoForm">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Customer Name</label>
+                                <input id="cg_customerName" type="text" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Country</label>
+                                <input id="cg_country" type="text" class="form-control" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Net Cost</label>
+                                <input id="cg_netCost" type="number" step="0.01" min="0" class="form-control" placeholder="0.00">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Commission</label>
+                                <input id="cg_commission" type="number" step="0.01" min="0" class="form-control" placeholder="0.00">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Total Paid</label>
+                                <input id="cg_totalPaid" type="number" class="form-control" placeholder="0.00" readonly>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Requested Date</label>
+                                <input id="cg_requestedDate" type="date" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Payment Status</label>
+                                <select id="cg_paymentStatus" class="form-select">
+                                    <option value="Paid">Paid</option>
+                                    <option value="Partially Paid">Partially Paid</option>
+                                    <option value="Unpaid">Unpaid</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Ref No.</label>
+                                <input id="cg_refNo" type="text" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Contact Person Name</label>
+                                <input id="cg_contactPersonName" type="text" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Telephone</label>
+                                <input id="cg_telephone" type="text" class="form-control" placeholder="+252 ...">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Remarks</label>
+                                <textarea id="cg_remarks" class="form-control" rows="3" placeholder="Notes or additional details..."></textarea>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2 mt-3">
+                            <button type="reset" class="btn btn-light">Reset</button>
+                            <button type="submit" class="btn btn-primary">Save Cargo</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="section" id="visaProcessingSection" style="display:none;">
+            <div class="container py-4">
+                <div class="card p-4">
+                    <h4 class="mb-3">Visa Processing - Create</h4>
+                    <form id="visaCreateForm">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Customer Name</label>
+                                <input id="vp_customerName" type="text" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Country</label>
+                                <select id="vp_country" class="form-select" required>
+                                    <option value="" disabled selected>Select country</option>
+                                    <option value="Somalia">Somalia</option>
+                                    <option value="Kenya">Kenya</option>
+                                    <option value="Ethiopia">Ethiopia</option>
+                                    <option value="Djibouti">Djibouti</option>
+                                    <option value="Uganda">Uganda</option>
+                                    <option value="Tanzania">Tanzania</option>
+                                    <option value="South Africa">South Africa</option>
+                                    <option value="United Arab Emirates">United Arab Emirates</option>
+                                    <option value="Saudi Arabia">Saudi Arabia</option>
+                                    <option value="Qatar">Qatar</option>
+                                    <option value="Turkey">Turkey</option>
+                                    <option value="United Kingdom">United Kingdom</option>
+                                    <option value="Germany">Germany</option>
+                                    <option value="France">France</option>
+                                    <option value="Italy">Italy</option>
+                                    <option value="Netherlands">Netherlands</option>
+                                    <option value="Norway">Norway</option>
+                                    <option value="Sweden">Sweden</option>
+                                    <option value="Canada">Canada</option>
+                                    <option value="United States">United States</option>
+                                    <option value="China">China</option>
+                                    <option value="India">India</option>
+                                    <option value="Malaysia">Malaysia</option>
+                                    <option value="Indonesia">Indonesia</option>
+                                    <option value="Australia">Australia</option>
+                                    <option value="New Zealand">New Zealand</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Net Cost</label>
+                                <input id="vp_netCost" type="number" step="0.01" min="0" class="form-control" placeholder="0.00">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Commission</label>
+                                <input id="vp_commission" type="number" step="0.01" min="0" class="form-control" placeholder="0.00">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Total Paid</label>
+                                <input id="vp_totalPaid" type="number" class="form-control" placeholder="0.00" readonly>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Requested Date</label>
+                                <input id="vp_requestedDate" type="date" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Payment Status</label>
+                                <select id="vp_paymentStatus" class="form-select">
+                                    <option value="Paid">Paid</option>
+                                    <option value="Partially Paid">Partially Paid</option>
+                                    <option value="Unpaid">Unpaid</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Ref No.</label>
+                                <input id="vp_refNo" type="text" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Contact Person Name</label>
+                                <input id="vp_contactPersonName" type="text" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Telephone</label>
+                                <input id="vp_telephone" type="text" class="form-control" placeholder="+252 ...">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Remarks</label>
+                                <textarea id="vp_remarks" class="form-control" rows="3" placeholder="Notes or additional details..."></textarea>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2 mt-3">
+                            <button type="reset" class="btn btn-light">Reset</button>
+                            <button type="submit" class="btn btn-primary">Save Visa</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="section" id="transportSection" style="display:none;">
+            <div class="container py-4">
+                <div class="card p-4">
+                    <h4 class="mb-3">Transportation - Create</h4>
+                    <form id="transportCreateForm">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Customer Name</label>
+                                <input id="tp_customerName" type="text" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Agency / Co / Reference</label>
+                                <input id="tp_agencyRef" type="text" class="form-control" placeholder="Agency, company or reference">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Pick Up Point</label>
+                                <input id="tp_pickup" type="text" class="form-control" placeholder="Where to pick up">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Drop Off Point</label>
+                                <input id="tp_dropoff" type="text" class="form-control" placeholder="Where to drop off">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Cost</label>
+                                <input id="tp_cost" type="number" step="0.01" min="0" class="form-control" placeholder="0.00">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Commission</label>
+                                <input id="tp_commission" type="number" step="0.01" min="0" class="form-control" placeholder="0.00">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Total</label>
+                                <input id="tp_total" type="number" class="form-control" placeholder="0.00" readonly>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Date</label>
+                                <input id="tp_date" type="date" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Telephone No</label>
+                                <input id="tp_phone" type="text" class="form-control" placeholder="+252 ...">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Vehicle Type & Plate</label>
+                                <input id="tp_vehicle" type="text" class="form-control" placeholder="e.g., Toyota Noah - ABC 123">
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2 mt-3">
+                            <button type="reset" class="btn btn-light">Reset</button>
+                            <button type="submit" class="btn btn-primary">Save Transportation</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="section" id="reportsSection" style="display:none;">
+            <div class="container py-4">
+                <div class="card p-3">
+                    <h4 class="mb-3"><i class="fas fa-chart-line me-2"></i>Reports</h4>
+                    <div id="reportsInline"></div>
+                </div>
+            </div>
+        </div>
+        <div class="section" id="invoiceSection" style="display:block;">
+            <div class="container-fluid py-4" style="width:100%; margin:0; padding-left:8px; padding-right:8px; display:flex; justify-content:center;">
+              <div style="flex:0 1 1080px; max-width:1080px; width:100%;">
+              <div class="card p-3 w-100" style="margin: 0 auto;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h4 class="mb-0"><i class="fas fa-file-invoice me-2"></i>Create Invoice</h4>
+                  <div>
+                    <button id="invPrint" class="btn btn-outline-secondary me-2"><i class="fas fa-print me-1"></i> Print</button>
+                    <button id="invGeneratePDF" class="btn btn-primary"><i class="fas fa-download me-1"></i> Generate PDF</button>
+                  </div>
+                </div>
+
+                <div class="row g-3">
+                  <div class="col-xl-3 col-lg-4 col-md-6">
+                    <label class="form-label">Invoice No</label>
+                    <input id="invNumber" type="text" class="form-control" readonly>
+                  </div>
+                  <div class="col-xl-3 col-lg-4 col-md-6">
+                    <label class="form-label">Date</label>
+                    <input id="invDate" type="date" class="form-control">
+                  </div>
+                  <div class="col-xl-3 col-lg-4 col-md-6">
+                    <label class="form-label">Due Date</label>
+                    <input id="invDueDate" type="date" class="form-control">
+                  </div>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="row g-3">
+                  <div class="col-xl-4 col-lg-6 col-md-6">
+                    <label class="form-label">Bill To - Name</label>
+                    <input id="invBillTo" type="text" class="form-control" placeholder="Customer name">
+                  </div>
+                  <div class="col-xl-4 col-lg-3 col-md-6">
+                    <label class="form-label">Phone</label>
+                    <input id="invPhone" type="text" class="form-control" placeholder="Phone">
+                  </div>
+                  <div class="col-xl-4 col-lg-3 col-md-6">
+                    <label class="form-label">Reference</label>
+                    <input id="invReference" type="text" class="form-control" placeholder="PNR / Ref">
+                  </div>
+                </div>
+
+                <div class="table-responsive mt-4">
+                  <table class="table table-bordered table-sm align-middle">
+                    <thead class="table-light">
+                      <tr>
+                        <th style="width:40%">Description</th>
+                        <th style="width:12%">Qty</th>
+                        <th style="width:18%">Unit Price</th>
+                        <th style="width:18%">Amount</th>
+                        <th style="width:12%"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="invItemsBody"></tbody>
+                  </table>
+                  <button id="invAddItem" class="btn btn-outline-secondary btn-sm"><i class="fas fa-plus me-1"></i> Add Item</button>
+                </div>
+
+                <div class="row mt-4">
+                  <div class="col-md-6">
+                    <label class="form-label">Notes</label>
+                    <textarea id="invNotes" class="form-control" rows="4" placeholder="Optional notes, terms, bank details, etc."></textarea>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="card p-3">
+                      <div class="d-flex justify-content-between"><span>Subtotal</span><strong id="invSubtotal">0.00</strong></div>
+                      <div class="d-flex justify-content-between mt-2 align-items-center">
+                        <div>Tax (%)</div>
+                        <input id="invTaxRate" type="number" min="0" step="0.01" class="form-control form-control-sm" style="width:120px" value="0">
+                      </div>
+                      <div class="d-flex justify-content-between mt-2"><span>Tax Amount</span><strong id="invTaxAmount">0.00</strong></div>
+                      <hr>
+                      <div class="d-flex justify-content-between fs-5"><span>Total</span><strong id="invTotal">0.00</strong></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              </div>
+            </div>
+        </div>
+        <div class="section" id="receiptsSection" style="display:none;">
+            <div class="container py-4" style="max-width:1100px;">
+              <div class="card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h4 class="mb-0"><i class="fas fa-receipt me-2"></i>Create Receipt Voucher</h4>
+                  <div>
+                    <button id="rcptPrint" class="btn btn-outline-secondary me-2"><i class="fas fa-print me-1"></i> Print</button>
+                    <button id="rcptPDF" class="btn btn-primary"><i class="fas fa-download me-1"></i> Generate PDF</button>
+                  </div>
+                </div>
+
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label class="form-label">Receipt No</label>
+                    <input id="rcptNumber" type="text" class="form-control" readonly>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Date</label>
+                    <input id="rcptDate" type="date" class="form-control">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Received From</label>
+                    <input id="rcptFrom" type="text" class="form-control" placeholder="Name / Organization">
+                  </div>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="table-responsive">
+                  <table class="table table-bordered table-sm align-middle">
+                    <thead class="table-light">
+                      <tr>
+                        <th style="width:8%">No</th>
+                        <th>Description</th>
+                        <th style="width:12%">Qty</th>
+                        <th style="width:18%">U.Price</th>
+                        <th style="width:18%">Total</th>
+                        <th style="width:8%"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="rcptItemsBody"></tbody>
+                  </table>
+                  <button id="rcptAddItem" class="btn btn-outline-secondary btn-sm"><i class="fas fa-plus me-1"></i> Add Row</button>
+                </div>
+
+                <div class="row mt-4">
+                  <div class="col-md-6">
+                    <label class="form-label">Notes</label>
+                    <textarea id="rcptNotes" class="form-control" rows="4" placeholder="Optional notes, reference or terms."></textarea>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="card p-3">
+                      <div class="d-flex justify-content-between"><span>Total</span><strong id="rcptTotal">0.00</strong></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+        </div>
+        <div class="section" id="financialSection" style="display:none;">
+            <div class="container py-4">
+              <div class="row g-3">
+                <div class="col-12">
+                  <div class="card p-3">
+                    <ul class="nav nav-tabs" id="finTabs" role="tablist">
+                      <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="exp-tab" data-bs-toggle="tab" data-bs-target="#fin-exp" type="button" role="tab">Monthly Expenses</button>
+                      </li>
+                      <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="inv-tab" data-bs-toggle="tab" data-bs-target="#fin-inv" type="button" role="tab">Investments</button>
+                      </li>
+                      <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="recvbl-tab" data-bs-toggle="tab" data-bs-target="#fin-recvbl" type="button" role="tab">Receivable Loans</button>
+                      </li>
+                      <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="recvd-tab" data-bs-toggle="tab" data-bs-target="#fin-recvd" type="button" role="tab">Received Loans</button>
+                      </li>
+                      <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="balance-tab" data-bs-toggle="tab" data-bs-target="#fin-balance" type="button" role="tab">Balance Sheet</button>
+                      </li>
+                    </ul>
+                    <div class="tab-content pt-3">
+                      <div class="tab-pane fade show active" id="fin-exp" role="tabpanel">
+                        <form id="expForm" class="row g-3">
+                          <div class="col-md-3">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-control" id="expDate">
+                          </div>
+                          <div class="col-md-3">
+                            <label class="form-label">Category</label>
+                            <input type="text" class="form-control" id="expCategory" placeholder="e.g., Rent, Utilities">
+                          </div>
+                          <div class="col-md-3">
+                            <label class="form-label">Description</label>
+                            <input type="text" class="form-control" id="expDesc" placeholder="Details">
+                          </div>
+                          <div class="col-md-1">
+                            <label class="form-label">Qty</label>
+                            <input type="number" min="1" step="1" class="form-control" id="expQty" value="1">
+                          </div>
+                          <div class="col-md-2">
+                            <label class="form-label">Amount</label>
+                            <input type="number" step="0.01" class="form-control" id="expAmount" required>
+                          </div>
+                          <div class="col-12 d-flex justify-content-end">
+                            <button class="btn btn-primary" id="expSave" type="submit"><i class="fas fa-save me-1"></i> Save</button>
+                          </div>
+                        </form>
+                        <div class="table-responsive mt-3">
+                          <table class="table table-striped table-sm">
+                            <thead class="table-light"><tr>
+                              <th>#</th><th>Date</th><th>Category</th><th>Description</th><th class="text-end">Qty</th><th class="text-end">Amount</th><th class="text-end" style="width:120px;">Actions</th>
+                            </tr></thead>
+                            <tbody id="expTableBody"></tbody>
+                          </table>
+                        </div>
+                      </div>
+
+                      <div class="tab-pane fade" id="fin-inv" role="tabpanel">
+                        <form id="invForm" class="row g-3">
+                          <div class="col-md-3">
+                            <label class="form-label">Date Investment</label>
+                            <input type="date" class="form-control" id="invDate">
+                          </div>
+                          <div class="col-md-3">
+                            <label class="form-label">Name</label>
+                            <input type="text" class="form-control" id="invName" placeholder="e.g., Equity, Equipment" required>
+                          </div>
+                          <div class="col-md-3">
+                            <label class="form-label">Requested Company</label>
+                            <input type="text" class="form-control" id="invCompany" placeholder="Company/Party">
+                          </div>
+                          <div class="col-md-3">
+                            <label class="form-label">Required Investment Amount</label>
+                            <input type="number" step="0.01" class="form-control" id="invRequiredAmount" value="0">
+                          </div>
+                          <div class="col-md-3">
+                            <label class="form-label">Amount Paid</label>
+                            <input type="number" step="0.01" class="form-control" id="invAmountPaid" value="0">
+                          </div>
+                          <div class="col-md-3">
+                            <label class="form-label">Amount Remaining</label>
+                            <input type="number" step="0.01" class="form-control" id="invAmountRemaining" value="0">
+                          </div>
+                          <div class="col-md-3">
+                            <label class="form-label">Required Interest %</label>
+                            <input type="number" step="0.01" class="form-control" id="invRequiredInterest" value="0">
+                          </div>
+                          <div class="col-md-6">
+                            <label class="form-label">Notes</label>
+                            <input type="text" class="form-control" id="invNotesShort" placeholder="Optional">
+                          </div>
+                          <div class="col-12 d-flex justify-content-end">
+                            <button class="btn btn-primary" id="invSave" type="submit"><i class="fas fa-save me-1"></i> Save</button>
+                          </div>
+                        </form>
+                        <div class="table-responsive mt-3">
+                          <table class="table table-striped table-sm">
+                            <thead class="table-light"><tr>
+                              <th>#</th><th>Date</th><th>Name</th><th>Company</th><th class="text-end">Required</th><th class="text-end">Paid</th><th class="text-end">Remaining</th><th class="text-end">Req. Interest %</th><th>Notes</th><th class="text-end" style="width:120px;">Actions</th>
+                            </tr></thead>
+                            <tbody id="invTableBody"></tbody>
+                          </table>
+                        </div>
+                      </div>
+
+                      <div class="tab-pane fade" id="fin-recvbl" role="tabpanel">
+                        <form id="recvblForm" class="row g-3">
+                          <div class="col-md-3">
+                            <label class="form-label">Issued Date</label>
+                            <input type="date" class="form-control" id="recvblIssued">
+                          </div>
+                          <div class="col-md-4">
+                            <label class="form-label">Borrower</label>
+                            <input type="text" class="form-control" id="recvblBorrower" required>
+                          </div>
+                          <div class="col-md-2">
+                            <label class="form-label">Amount</label>
+                            <input type="number" step="0.01" class="form-control" id="recvblAmount" required>
+                          </div>
+                          <div class="col-md-2">
+                            <label class="form-label">Due Date</label>
+                            <input type="date" class="form-control" id="recvblDue">
+                          </div>
+                          <div class="col-md-1">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="recvblStatus">
+                              <option>Pending</option>
+                              <option>Paid</option>
+                              <option>Overdue</option>
+                            </select>
+                          </div>
+                          <div class="col-12">
+                            <label class="form-label">Notes</label>
+                            <input type="text" class="form-control" id="recvblNotes" placeholder="Optional">
+                          </div>
+                          <div class="col-12 d-flex justify-content-end">
+                            <button class="btn btn-primary" id="recvblSave" type="submit"><i class="fas fa-save me-1"></i> Save</button>
+                          </div>
+                        </form>
+                        <div class="table-responsive mt-3">
+                          <table class="table table-striped table-sm">
+                            <thead class="table-light"><tr>
+                              <th>#</th><th>Issued</th><th>Borrower</th><th>Status</th><th>Due</th><th class="text-end">Amount</th><th>Notes</th>
+                            </tr></thead>
+                            <tbody id="recvblTableBody"></tbody>
+                          </table>
+                        </div>
+                      </div>
+
+                      <div class="tab-pane fade" id="fin-recvd" role="tabpanel">
+                        <form id="recvdForm" class="row g-3">
+                          <div class="col-md-3">
+                            <label class="form-label">Received Date</label>
+                            <input type="date" class="form-control" id="recvdDate">
+                          </div>
+                          <div class="col-md-3">
+                            <label class="form-label">Lender</label>
+                            <input type="text" class="form-control" id="recvdLender" required>
+                          </div>
+                          <div class="col-md-2">
+                            <label class="form-label">Amount</label>
+                            <input type="number" step="0.01" class="form-control" id="recvdAmount" required>
+                          </div>
+                          <div class="col-md-2">
+                            <label class="form-label">Interest %</label>
+                            <input type="number" step="0.01" class="form-control" id="recvdInterest" placeholder="0">
+                          </div>
+                          <div class="col-md-2">
+                            <label class="form-label">Due Date</label>
+                            <input type="date" class="form-control" id="recvdDue">
+                          </div>
+                          <div class="col-md-2">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="recvdStatus">
+                              <option>Active</option>
+                              <option>Closed</option>
+                              <option>Overdue</option>
+                            </select>
+                          </div>
+                          <div class="col-12">
+                            <label class="form-label">Notes</label>
+                            <input type="text" class="form-control" id="recvdNotes" placeholder="Optional">
+                          </div>
+                          <div class="col-12 d-flex justify-content-end">
+                            <button class="btn btn-primary" id="recvdSave" type="submit"><i class="fas fa-save me-1"></i> Save</button>
+                          </div>
+                        </form>
+                        <div class="table-responsive mt-3">
+                          <table class="table table-striped table-sm">
+                            <thead class="table-light"><tr>
+                              <th>#</th><th>Received</th><th>Lender</th><th>Status</th><th>Due</th><th class="text-end">Amount</th><th class="text-end">Interest %</th><th>Notes</th>
+                            </tr></thead>
+                            <tbody id="recvdTableBody"></tbody>
+                          </table>
+                        </div>
+                      </div>
+
+                      <div class="tab-pane fade" id="fin-balance" role="tabpanel">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                          <h5 class="mb-0">Balance Sheet (Summary)</h5>
+                          <button class="btn btn-outline-secondary btn-sm" id="balanceRefresh"><i class="fas fa-rotate me-1"></i>Refresh</button>
+                        </div>
+                        <div class="row g-3">
+                          <div class="col-md-4">
+                            <div class="card p-3">
+                              <div class="text-muted">Total Assets</div>
+                              <div class="fs-4 fw-bold" id="bsAssets">0.00</div>
+                              <div class="small text-muted">Investments + Receivable Loans</div>
+                            </div>
+                          </div>
+                          <div class="col-md-4">
+                            <div class="card p-3">
+                              <div class="text-muted">Total Liabilities</div>
+                              <div class="fs-4 fw-bold" id="bsLiabilities">0.00</div>
+                              <div class="small text-muted">Received Loans</div>
+                            </div>
+                          </div>
+                          <div class="col-md-4">
+                            <div class="card p-3">
+                              <div class="text-muted">Equity</div>
+                              <div class="fs-4 fw-bold" id="bsEquity">0.00</div>
+                              <div class="small text-muted">Assets − Liabilities</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+        </div>
+        <div class="section" id="profileSection" style="display:none;">
+            <div class="container py-4"><div class="card p-4"><h4>Profile</h4><p>View and edit your account details.</p></div></div>
+        </div>
+         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+         <script>
+         window.onload = function() {
+            // Generic sidebar navigation using data-section
+            const sidebarLinks = document.querySelectorAll('.sidebar-link[data-section]');
+            function showSectionById(id) {
+                // Hide all sections
+                document.querySelectorAll('.section').forEach(sec => sec.style.display = 'none');
+                // Remove active from all links
+                sidebarLinks.forEach(l => l.classList.remove('active'));
+                // Show target
+                const target = document.getElementById(id);
+                if (target) { target.style.display = 'block'; }
+                // Activate corresponding link
+                const activeLink = Array.from(sidebarLinks).find(l => l.getAttribute('data-section') === id);
+                if (activeLink) activeLink.classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    const targetId = this.getAttribute('data-section');
+                    if (targetId) showSectionById(targetId);
+                });
+            });
+            // Default section on load
+            const defaultLink = document.querySelector('.sidebar-link[data-section][data-default="true"]');
+            if (defaultLink) {
+                showSectionById(defaultLink.getAttribute('data-section'));
+            }
+            // Load dashboard KPIs dynamically
+            (async () => {
+                try {
+                    const [tickets, visas, cargo, transport] = await Promise.all([
+                        fetchJSON('/api/tickets').catch(()=>({tickets:[]})),
+                        fetchJSON('/api/visas').catch(()=>({visas:[]})),
+                        fetchJSON('/api/cargo').catch(()=>({cargo:[]})),
+                        fetchJSON('/api/transport').catch(()=>({transport:[]}))
+                    ]);
+                    const totalBookings = (tickets.tickets||[]).length;
+                    const activeTrips = (transport.transport||[]).length;
+                    const pendingVisas = (visas.visas||[]).length;
+                    const vehiclesAvailable = 42; // placeholder until vehicles API exists
+                    const setText = (id,val)=>{ const el=document.getElementById(id); if(el) el.textContent=String(val); };
+                    setText('kpiBookings', totalBookings);
+                    setText('kpiTrips', activeTrips);
+                    setText('kpiVisas', pendingVisas);
+                    setText('kpiVehicles', vehiclesAvailable);
+                } catch(e) { console.warn('KPI load failed', e); }
+            })();
+            // Home Manager redirect
+            const homeManagerBtn = document.getElementById('homeManagerBtn');
+            if (homeManagerBtn) homeManagerBtn.onclick = () => { window.location.href = '/'; };
+            // Logout
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) logoutBtn.onclick = () => { localStorage.clear(); window.location.replace('/'); };
+            const topbarLogoutBtn = document.getElementById('topbarLogoutBtn');
+            if (topbarLogoutBtn) topbarLogoutBtn.onclick = () => { localStorage.clear(); window.location.replace('/'); };
+             // Pie Chart
+             const pieCtx = document.getElementById('pieChart').getContext('2d');
+             new Chart(pieCtx, {
+                 type: 'doughnut',
+                 data: {
+                     labels: ['Flights', 'Hotels', 'Tours', 'Cargo'],
+                     datasets: [{
+                         data: [540, 320, 180, 120],
+                         backgroundColor: ['#17a2b8', '#dc3545', '#ffc107', '#28a745'],
+                         borderWidth: 2
+                     }]
+                 },
+                 options: {
+                     cutout: '70%',
+                     plugins: {
+                         legend: { display: false },
+                         tooltip: { enabled: true }
+                     },
+                     animation: { animateRotate: true, duration: 1200 }
+                 }
+             });
+             // Line Chart
+             const lineCtx = document.getElementById('lineChart').getContext('2d');
+             new Chart(lineCtx, {
+                 type: 'line',
+                 data: {
+                     labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                     datasets: [
+                         { label: 'Bookings', data: [120, 140, 180, 220, 260, 300, 340, 380, 360, 320, 280, 240], borderColor: '#7c3aed', backgroundColor: 'rgba(124,52,237,0.12)', fill: true, tension: 0.4, pointRadius: 4 }
+                     ]
+                 },
+                 options: {
+                     responsive: true,
+                     plugins: {
+                         legend: { display: true, position: 'bottom' },
+                         tooltip: { enabled: true },
+                         title: { display: false }
+                     },
+                     scales: {
+                         x: { title: { display: true, text: 'Month', font: { size: 14, weight: 'bold' } } },
+                         y: { title: { display: true, text: 'Number of Bookings', font: { size: 14, weight: 'bold' } }, beginAtZero: true }
+                     },
+                     animation: { duration: 1200, easing: 'easeOutQuart' }
+                 }
+             });
+
+            // ------- Financial: helpers -------
+            async function postJSON(url, payload){
+                const token = localStorage.getItem('token');
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) {
+                    let msg = await res.text();
+                    try { msg = JSON.parse(msg); } catch(_) {}
+                    throw new Error(typeof msg === 'string' ? msg : (msg.error || 'Request failed'));
+                }
+                return res.json();
+            }
+
+            function fmt(n){ try { return Number(n||0).toFixed(2); } catch(_) { return '0.00'; } }
+
+            // ------- Financial: load functions -------
+            async function loadExpenses(){
+                try{
+                    const data = await fetchJSON('/api/expenses');
+                    const rows = data.expenses||[];
+                    const body = document.getElementById('expTableBody');
+                    if (!body) return;
+                    body.innerHTML = '';
+                    rows.forEach((r,i)=>{
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `<td>${i+1}</td><td>${r.expense_date||''}</td><td>${r.category||''}</td><td>${r.description||''}</td><td class=\"text-end\">${r.quantity||1}</td><td class=\"text-end\">${fmt(r.amount)}</td>
+                        <td class=\"text-end\">
+                          <button class=\"btn btn-sm btn-outline-primary me-1\" data-exp-edit=\"${r.id}\"><i class=\"fas fa-pen\"></i></button>
+                          <button class=\"btn btn-sm btn-outline-danger\" data-exp-del=\"${r.id}\"><i class=\"fas fa-trash\"></i></button>
+                        </td>`;
+                        body.appendChild(tr);
+                    });
+                    body.querySelectorAll('button[data-exp-edit]').forEach(btn=>{
+                        btn.addEventListener('click', ()=> startEditExpense(btn.getAttribute('data-exp-edit')));
+                    });
+                    body.querySelectorAll('button[data-exp-del]').forEach(btn=>{
+                        btn.addEventListener('click', ()=> deleteExpense(btn.getAttribute('data-exp-del')));
+                    });
+                }catch(e){ console.warn('loadExpenses failed', e); }
+            }
+
+            async function loadInvestments(){
+                try{
+                    const data = await fetchJSON('/api/investments');
+                    const rows = data.investments||[];
+                    const body = document.getElementById('invTableBody');
+                    if (!body) return;
+                    body.innerHTML = '';
+                    rows.forEach((r,i)=>{
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `<td>${i+1}</td><td>${r.invest_date||''}</td><td>${r.name||''}</td><td>${r.requested_company||''}</td><td class=\"text-end\">${fmt(r.required_amount)}</td><td class=\"text-end\">${fmt(r.amount_paid)}</td><td class=\"text-end\">${fmt(r.amount_remaining)}</td><td class=\"text-end\">${fmt(r.required_interest)}</td><td>${r.notes||''}</td>
+                        <td class=\"text-end\">
+                          <button class=\"btn btn-sm btn-outline-primary me-1\" data-edit=\"${r.id}\"><i class=\"fas fa-pen\"></i></button>
+                          <button class=\"btn btn-sm btn-outline-danger\" data-del=\"${r.id}\"><i class=\"fas fa-trash\"></i></button>
+                        </td>`;
+                        body.appendChild(tr);
+                    });
+                    // bind actions
+                    body.querySelectorAll('button[data-edit]').forEach(btn=>{
+                        btn.addEventListener('click', ()=> startEditInvestment(btn.getAttribute('data-edit')));
+                    });
+                    body.querySelectorAll('button[data-del]').forEach(btn=>{
+                        btn.addEventListener('click', ()=> deleteInvestment(btn.getAttribute('data-del')));
+                    });
+                }catch(e){ console.warn('loadInvestments failed', e); }
+            }
+
+            async function loadReceivableLoans(){
+                try{
+                    const data = await fetchJSON('/api/receivable-loans');
+                    const rows = data.receivableLoans||[];
+                    const body = document.getElementById('recvblTableBody');
+                    if (!body) return;
+                    body.innerHTML = '';
+                    rows.forEach((r,i)=>{
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `<td>${i+1}</td><td>${r.issued_date||''}</td><td>${r.borrower||''}</td><td>${r.status||''}</td><td>${r.due_date||''}</td><td class="text-end">${fmt(r.amount)}</td><td>${r.notes||''}</td>`;
+                        body.appendChild(tr);
+                    });
+                }catch(e){ console.warn('loadReceivableLoans failed', e); }
+            }
+
+            async function loadReceivedLoans(){
+                try{
+                    const data = await fetchJSON('/api/received-loans');
+                    const rows = data.receivedLoans||[];
+                    const body = document.getElementById('recvdTableBody');
+                    if (!body) return;
+                    body.innerHTML = '';
+                    rows.forEach((r,i)=>{
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `<td>${i+1}</td><td>${r.received_date||''}</td><td>${r.lender||''}</td><td>${r.status||''}</td><td>${r.due_date||''}</td><td class=\"text-end\">${fmt(r.amount)}</td><td class=\"text-end\">${fmt(r.interest_rate)}</td><td>${r.notes||''}</td>`;
+                        body.appendChild(tr);
+                    });
+                }catch(e){ console.warn('loadReceivedLoans failed', e); }
+            }
+
+            // Load lists when financial section is shown
+            const finBtn = Array.from(document.querySelectorAll('.sidebar-link')).find(b=>b.getAttribute('data-section')==='financialSection');
+            if (finBtn) finBtn.addEventListener('click', ()=>{
+                setTimeout(()=>{
+                    loadExpenses();
+                    loadInvestments();
+                    loadReceivableLoans();
+                    loadReceivedLoans();
+                }, 50);
+            });
+
+            // If Bootstrap JS is absent, manually switch tabs
+            const finTabs = document.getElementById('finTabs');
+            if (finTabs) {
+                finTabs.addEventListener('click', (e)=>{
+                    const btn = e.target.closest('button[data-bs-target]');
+                    if (!btn) return;
+                    // set active tab button
+                    finTabs.querySelectorAll('button.nav-link').forEach(b=>b.classList.remove('active'));
+                    btn.classList.add('active');
+                    // show pane
+                    const targetSel = btn.getAttribute('data-bs-target');
+                    const panes = document.querySelectorAll('#financialSection .tab-pane');
+                    panes.forEach(p=>{ p.classList.remove('show','active'); });
+                    const pane = document.querySelector(targetSel);
+                    if (pane) { pane.classList.add('show','active'); }
+                });
+            }
+
+            // Balance Sheet aggregator
+            async function refreshBalance(){
+                try{
+                    const [inv, recvbl, recvd] = await Promise.all([
+                        fetchJSON('/api/investments').catch(()=>({investments:[]})),
+                        fetchJSON('/api/receivable-loans').catch(()=>({receivableLoans:[]})),
+                        fetchJSON('/api/received-loans').catch(()=>({receivedLoans:[]}))
+                    ]);
+                    const sum = (arr, key)=> (arr||[]).reduce((a,b)=> a + Number(b[key]||0), 0);
+                    const assets = sum(inv.investments,'required_amount') + sum(recvbl.receivableLoans,'amount');
+                    const liabilities = sum(recvd.receivedLoans,'amount');
+                    const equity = assets - liabilities;
+                    const setText = (id, val)=>{ const el=document.getElementById(id); if(el) el.textContent = Number(val||0).toFixed(2); };
+                    setText('bsAssets', assets);
+                    setText('bsLiabilities', liabilities);
+                    setText('bsEquity', equity);
+                } catch(e){ console.warn('refreshBalance failed', e); }
+            }
+            const balanceRefreshBtn = document.getElementById('balanceRefresh');
+            if (balanceRefreshBtn) balanceRefreshBtn.addEventListener('click', refreshBalance);
+            // also refresh when entering the tab
+            const balanceTabBtn = document.getElementById('balance-tab');
+            if (balanceTabBtn) balanceTabBtn.addEventListener('click', ()=> setTimeout(refreshBalance, 10));
+
+            // ------- Financial: submit handlers -------
+            const expForm = document.getElementById('expForm');
+            if (expForm) expForm.addEventListener('submit', async (e)=>{
+                e.preventDefault();
+                const payload = {
+                    date: document.getElementById('expDate').value||null,
+                    category: document.getElementById('expCategory').value||'',
+                    description: document.getElementById('expDesc').value||'',
+                    quantity: document.getElementById('expQty').value||1,
+                    amount: document.getElementById('expAmount').value||0
+                };
+                try {
+                    const editingId = expForm.getAttribute('data-editing-id');
+                    if (editingId) {
+                        await postJSON(`/api/expenses/${editingId}`, payload, 'PUT');
+                        expForm.removeAttribute('data-editing-id');
+                        document.getElementById('expSave').innerHTML = '<i class="fas fa-save me-1"></i> Save';
+                    } else {
+                        await postJSON('/api/expenses', payload);
+                    }
+                    expForm.reset(); loadExpenses();
+                }
+                catch(err){ alert('Save failed: ' + (err.message||err)); }
+            });
+
+            async function startEditExpense(id){
+                try{
+                    const token = localStorage.getItem('token');
+                    const res = await fetch('/api/expenses', { headers: { 'Authorization': 'Bearer ' + token } });
+                    const data = await res.json();
+                    const row = (data.expenses||[]).find(x=> String(x.id) === String(id));
+                    if (!row) return alert('Record not found');
+                    document.getElementById('expDate').value = row.expense_date || '';
+                    document.getElementById('expCategory').value = row.category || '';
+                    document.getElementById('expDesc').value = row.description || '';
+                    document.getElementById('expQty').value = row.quantity || 1;
+                    document.getElementById('expAmount').value = row.amount || 0;
+                    expForm.setAttribute('data-editing-id', id);
+                    document.getElementById('expSave').innerHTML = '<i class="fas fa-save me-1"></i> Update';
+                    const btn = document.getElementById('exp-tab'); if (btn) btn.click();
+                } catch(e){ alert('Load failed'); }
+            }
+
+            async function deleteExpense(id){
+                if (!confirm('Delete this expense?')) return;
+                try{
+                    const token = localStorage.getItem('token');
+                    const res = await fetch(`/api/expenses/${id}`, { method:'DELETE', headers: { 'Authorization': 'Bearer ' + token } });
+                    if (!res.ok) { const t = await res.text(); throw new Error(t||'Delete failed'); }
+                    loadExpenses();
+                } catch(e){ alert('Delete failed'); }
+            }
+
+            const invForm = document.getElementById('invForm');
+            // Auto-calc remaining on input changes
+            function recalcRemaining(){
+                const req = parseFloat(document.getElementById('invRequiredAmount').value||0);
+                const paid = parseFloat(document.getElementById('invAmountPaid').value||0);
+                let remaining = req - paid; if (remaining < 0) remaining = 0;
+                document.getElementById('invAmountRemaining').value = remaining.toFixed(2);
+            }
+            ['invRequiredAmount','invAmountPaid'].forEach(id=>{
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('input', recalcRemaining);
+            });
+            if (invForm) invForm.addEventListener('submit', async (e)=>{
+                e.preventDefault();
+                const payload = {
+                    date: document.getElementById('invDate').value||null,
+                    name: document.getElementById('invName').value||'',
+                    requestedCompany: document.getElementById('invCompany').value||'',
+                    requiredAmount: document.getElementById('invRequiredAmount').value||0,
+                    amountPaid: document.getElementById('invAmountPaid').value||0,
+                    // backend recalculates remaining, send for transparency
+                    amountRemaining: document.getElementById('invAmountRemaining').value||0,
+                    requiredInterest: document.getElementById('invRequiredInterest').value||0,
+                    notes: document.getElementById('invNotesShort').value||''
+                };
+                try {
+                    const editingId = invForm.getAttribute('data-editing-id');
+                    if (editingId) {
+                        await postJSON(`/api/investments/${editingId}`, payload, 'PUT');
+                        invForm.removeAttribute('data-editing-id');
+                        document.getElementById('invSave').innerHTML = '<i class="fas fa-save me-1"></i> Save';
+                    } else {
+                        await postJSON('/api/investments', payload);
+                    }
+                    invForm.reset(); loadInvestments();
+                }
+                catch(err){ alert('Save failed: ' + (err.message||err)); }
+            });
+
+            // helper to allow PUT/DELETE
+            async function postJSON(url, payload, method='POST'){
+                const token = localStorage.getItem('token');
+                const res = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) {
+                    let msg = await res.text();
+                    try { msg = JSON.parse(msg); } catch(_) {}
+                    throw new Error(typeof msg === 'string' ? msg : (msg.error || 'Request failed'));
+                }
+                return res.json();
+            }
+
+            function fillInvestmentForm(r){
+                document.getElementById('invDate').value = r.invest_date || '';
+                document.getElementById('invName').value = r.name || '';
+                document.getElementById('invCompany').value = r.requested_company || '';
+                document.getElementById('invRequiredAmount').value = r.required_amount || 0;
+                document.getElementById('invAmountPaid').value = r.amount_paid || 0;
+                document.getElementById('invAmountRemaining').value = r.amount_remaining || 0;
+                document.getElementById('invRequiredInterest').value = r.required_interest || 0;
+                document.getElementById('invNotesShort').value = r.notes || '';
+            }
+
+            async function startEditInvestment(id){
+                try {
+                    const token = localStorage.getItem('token');
+                    const res = await fetch(`/api/investments`, { headers: { 'Authorization': 'Bearer ' + token } });
+                    const data = await res.json();
+                    const row = (data.investments||[]).find(x=> String(x.id) === String(id));
+                    if (!row) return alert('Record not found');
+                    fillInvestmentForm(row);
+                    invForm.setAttribute('data-editing-id', id);
+                    document.getElementById('invSave').innerHTML = '<i class="fas fa-save me-1"></i> Update';
+                    // Switch to Investments tab
+                    const btn = document.getElementById('inv-tab'); if (btn) btn.click();
+                } catch(e){ alert('Load failed'); }
+            }
+
+            async function deleteInvestment(id){
+                if (!confirm('Delete this investment?')) return;
+                try {
+                    const token = localStorage.getItem('token');
+                    const res = await fetch(`/api/investments/${id}`, { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + token } });
+                    if (!res.ok) { const t = await res.text(); throw new Error(t||'Delete failed'); }
+                    loadInvestments();
+                } catch(e){ alert('Delete failed'); }
+            }
+
+            const recvblForm = document.getElementById('recvblForm');
+            if (recvblForm) recvblForm.addEventListener('submit', async (e)=>{
+                e.preventDefault();
+                const payload = {
+                    issuedDate: document.getElementById('recvblIssued').value||null,
+                    borrower: document.getElementById('recvblBorrower').value||'',
+                    amount: document.getElementById('recvblAmount').value||0,
+                    dueDate: document.getElementById('recvblDue').value||null,
+                    status: document.getElementById('recvblStatus').value||'Pending',
+                    notes: document.getElementById('recvblNotes').value||''
+                };
+                try { await postJSON('/api/receivable-loans', payload); recvblForm.reset(); loadReceivableLoans(); }
+                catch(err){ alert('Save failed: ' + (err.message||err)); }
+            });
+
+            const recvdForm = document.getElementById('recvdForm');
+            if (recvdForm) recvdForm.addEventListener('submit', async (e)=>{
+                e.preventDefault();
+                const payload = {
+                    receivedDate: document.getElementById('recvdDate').value||null,
+                    lender: document.getElementById('recvdLender').value||'',
+                    amount: document.getElementById('recvdAmount').value||0,
+                    interestRate: document.getElementById('recvdInterest').value||0,
+                    dueDate: document.getElementById('recvdDue').value||null,
+                    status: document.getElementById('recvdStatus').value||'Active',
+                    notes: document.getElementById('recvdNotes').value||''
+                };
+                try { await postJSON('/api/received-loans', payload); recvdForm.reset(); loadReceivedLoans(); }
+                catch(err){ alert('Save failed: ' + (err.message||err)); }
+             });
+             // Simple filter for Ticket Sales table
+            const ticketSearch = document.getElementById('ticketSearch');
+            if (ticketSearch) {
+                ticketSearch.addEventListener('input', () => {
+                    const q = ticketSearch.value.toLowerCase();
+                    const rows = document.querySelectorAll('#ticketTable tbody tr');
+                    rows.forEach(r => {
+                        r.style.display = r.innerText.toLowerCase().includes(q) ? '' : 'none';
+                    });
+                });
+            }
+
+            // Create Booking modal controls
+            const createModal = document.getElementById('createBookingModal');
+            const openCreate = document.getElementById('openCreateBooking');
+            const closeCreate = document.getElementById('closeCreateBookingModal');
+            const cancelCreate = document.getElementById('cancelCreateBooking');
+            function openCreateModal() { if (createModal) createModal.classList.add('show'); }
+            function closeCreateModal() { if (createModal) createModal.classList.remove('show'); }
+            if (openCreate) openCreate.onclick = openCreateModal;
+            if (closeCreate) closeCreate.onclick = closeCreateModal;
+            if (cancelCreate) cancelCreate.onclick = closeCreateModal;
+            if (createModal) createModal.addEventListener('click', (e) => { if (e.target === createModal) closeCreateModal(); });
+
+            // Handle create booking submit: append row
+            const createForm = document.getElementById('createBookingForm');
+            if (createForm) {
+                createForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const names = document.getElementById('cb_names').value.trim();
+                    const route = document.getElementById('cb_route').value.trim();
+                    const contact = document.getElementById('cb_contact').value.trim();
+                    const pnr = document.getElementById('cb_pnr').value.trim();
+                    const airline = document.getElementById('cb_airline').value.trim();
+                    const netFare = document.getElementById('cb_netFare').value;
+                    const paid = document.getElementById('cb_paid').value;
+                    const cmm = document.getElementById('cb_cmm').value;
+                    const totalPaid = paid + cmm;
+                    const dateIssue = document.getElementById('cb_issue').value;
+                    const dateDeparture = document.getElementById('cb_departure').value;
+                    const returnDate = document.getElementById('cb_return').value;
+                    const phone = document.getElementById('cb_phone').value.trim();
+                    const status = document.getElementById('cb_status').value;
+
+                    const tbody = document.querySelector('#ticketTable tbody');
+                    if (tbody) {
+                        const tr = document.createElement('tr');
+                        const badgeClass = status === 'Paid' ? 'bg-success' : (status === 'Unpaid' ? 'bg-danger' : 'bg-warning text-dark');
+                        tr.innerHTML = `
+                            <td>${names}</td><td>${route}</td><td>${contact}</td><td>${pnr}</td><td>${airline}</td><td>$${netFare}</td><td>$${paid}</td><td>$${cmm}</td><td>$${totalPaid}</td>
+                            <td>${dateIssue || ''}</td><td>${dateDeparture || ''}</td><td>${returnDate || ''}</td><td>${phone}</td><td><span class="badge ${badgeClass}">${status}</span></td>
+                        `;
+                        tbody.prepend(tr);
+                    }
+                    createForm.reset();
+                    closeCreateModal();
+                });
+            }
+            // Auto-calc Total Paid from Paid + CMM for Ticket Create form
+            const tcPaid = document.getElementById('tc_paid');
+            const tcCmm = document.getElementById('tc_cmm');
+            const tcTotal = document.getElementById('tc_totalPaid');
+            function updateTotalPaid() {
+                if (!tcPaid || !tcCmm || !tcTotal) return;
+                const p = parseFloat(tcPaid.value) || 0;
+                const c = parseFloat(tcCmm.value) || 0;
+                tcTotal.value = (p + c).toFixed(2);
+            }
+            if (tcPaid) tcPaid.addEventListener('input', updateTotalPaid);
+            if (tcCmm) tcCmm.addEventListener('input', updateTotalPaid);
+
+            // Handle create booking submit: send to backend
+            const ticketCreateForm = document.getElementById('ticketCreateForm');
+            if (ticketCreateForm) {
+                ticketCreateForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const token = localStorage.getItem('token');
+                    if (!token) {
+                        alert('Please sign in again.');
+                        window.location.replace('/');
+                        return;
+                    }
+                    const payload = {
+                        names: document.getElementById('tc_names').value.trim(),
+                        route: document.getElementById('tc_route').value.trim(),
+                        contact: document.getElementById('tc_contact').value.trim(),
+                        pnr: document.getElementById('tc_pnr').value.trim(),
+                        airline: document.getElementById('tc_airline').value.trim(),
+                        netFare: document.getElementById('tc_netFare').value,
+                        paid: document.getElementById('tc_paid').value,
+                        cmm: document.getElementById('tc_cmm').value,
+                        dateIssue: document.getElementById('tc_issue').value,
+                        dateDeparture: document.getElementById('tc_departure').value,
+                        returnDate: document.getElementById('tc_return').value,
+                        phone: document.getElementById('tc_phone').value.trim(),
+                        status: document.getElementById('tc_status').value,
+                    };
+                    try {
+                        const btn = ticketCreateForm.querySelector('button[type="submit"]');
+                        if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+                        const res = await fetch('/api/tickets', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': 'Bearer ' + token
+                            },
+                            body: JSON.stringify(payload)
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok) {
+                            throw new Error(data.error || 'Failed to save ticket');
+                        }
+                        alert('Booking saved successfully.');
+                        ticketCreateForm.reset();
+                        updateTotalPaid();
+                    } catch (err) {
+                        alert('Error: ' + (err.message || err));
+                    } finally {
+                        const btn = ticketCreateForm.querySelector('button[type="submit"]');
+                        if (btn) { btn.disabled = false; btn.textContent = 'Save Booking'; }
+                    }
+                });
+            }
+            // Auto-calc cargo total paid
+            const cgNet = document.getElementById('cg_netCost');
+            const cgCom = document.getElementById('cg_commission');
+            const cgTotal = document.getElementById('cg_totalPaid');
+            function updateCargoTotal(){ if (!cgNet || !cgCom || !cgTotal) return; const n=parseFloat(cgNet.value)||0, c=parseFloat(cgCom.value)||0; cgTotal.value=(n+c).toFixed(2); }
+            if (cgNet) cgNet.addEventListener('input', updateCargoTotal);
+            if (cgCom) cgCom.addEventListener('input', updateCargoTotal);
+
+            const createCargoForm = document.getElementById('createCargoForm');
+            if (createCargoForm) {
+                createCargoForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const token = localStorage.getItem('token');
+                    if (!token) { alert('Please sign in again.'); window.location.replace('/'); return; }
+                    const payload = {
+                        customerName: document.getElementById('cg_customerName').value.trim(),
+                        country: document.getElementById('cg_country').value.trim(),
+                        netCost: document.getElementById('cg_netCost').value,
+                        commission: document.getElementById('cg_commission').value,
+                        totalPaid: document.getElementById('cg_totalPaid').value,
+                        requestedDate: document.getElementById('cg_requestedDate').value,
+                        paymentStatus: document.getElementById('cg_paymentStatus').value,
+                        refNo: document.getElementById('cg_refNo').value.trim(),
+                        contactPersonName: document.getElementById('cg_contactPersonName').value.trim(),
+                        telephone: document.getElementById('cg_telephone').value.trim(),
+                        remarks: document.getElementById('cg_remarks').value.trim(),
+                    };
+                    try {
+                        const btn = createCargoForm.querySelector('button[type="submit"]');
+                        if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+                        const res = await fetch('/api/cargo', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                            body: JSON.stringify(payload)
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok) {
+                            if (res.status === 401 || res.status === 422) {
+                                localStorage.clear(); alert('Session expired. Please sign in again.'); window.location.replace('/'); return;
+                            }
+                            const msg = (data && (data.error || data.message)) ? (data.error || data.message) : 'Failed to save cargo';
+                            const details = data && data.details ? (' - ' + data.details) : '';
+                            throw new Error(msg + details);
+                        }
+                        alert('Cargo saved successfully.');
+                        createCargoForm.reset(); updateCargoTotal();
+                    } catch (err) {
+                        alert('Error: ' + (err.message || err));
+                    } finally {
+                        const btn = createCargoForm.querySelector('button[type="submit"]');
+                        if (btn) { btn.disabled = false; btn.textContent = 'Save Cargo'; }
+                    }
+                });
+            }
+            // Transportation: auto-calc total and submit
+            const tpCost = document.getElementById('tp_cost');
+            const tpCom = document.getElementById('tp_commission');
+            const tpTotal = document.getElementById('tp_total');
+            function updateTransportTotal(){ if (!tpCost || !tpCom || !tpTotal) return; const c=parseFloat(tpCost.value)||0, m=parseFloat(tpCom.value)||0; tpTotal.value=(c+m).toFixed(2); }
+            if (tpCost) tpCost.addEventListener('input', updateTransportTotal);
+            if (tpCom) tpCom.addEventListener('input', updateTransportTotal);
+
+            const transportCreateForm = document.getElementById('transportCreateForm');
+            if (transportCreateForm) {
+                transportCreateForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const token = localStorage.getItem('token');
+                    if (!token) { alert('Please sign in again.'); window.location.replace('/'); return; }
+                    const payload = {
+                        customerName: document.getElementById('tp_customerName').value.trim(),
+                        agencyRef: document.getElementById('tp_agencyRef').value.trim(),
+                        pickupPoint: document.getElementById('tp_pickup').value.trim(),
+                        dropoffPoint: document.getElementById('tp_dropoff').value.trim(),
+                        cost: document.getElementById('tp_cost').value,
+                        commission: document.getElementById('tp_commission').value,
+                        total: document.getElementById('tp_total').value,
+                        date: document.getElementById('tp_date').value,
+                        telephone: document.getElementById('tp_phone').value.trim(),
+                        vehicle: document.getElementById('tp_vehicle').value.trim(),
+                    };
+                    try {
+                        const btn = transportCreateForm.querySelector('button[type="submit"]');
+                        if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+                        const res = await fetch('/api/transport', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                            body: JSON.stringify(payload)
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok) {
+                            if (res.status === 401 || res.status === 422) { localStorage.clear(); alert('Session expired. Please sign in again.'); window.location.replace('/'); return; }
+                            const msg = (data && (data.error || data.message)) ? (data.error || data.message) : 'Failed to save transportation';
+                            const details = data && data.details ? (' - ' + data.details) : '';
+                            throw new Error(msg + details);
+                        }
+                        alert('Transportation saved successfully.');
+                        transportCreateForm.reset(); updateTransportTotal();
+                    } catch (err) {
+                        alert('Error: ' + (err.message || err));
+                    } finally {
+                        const btn = transportCreateForm.querySelector('button[type="submit"]');
+                        if (btn) { btn.disabled = false; btn.textContent = 'Save Transportation'; }
+                    }
+                });
+            }
+            // Visa Processing form: auto-calc and submit
+            const vpNet = document.getElementById('vp_netCost');
+            const vpCom = document.getElementById('vp_commission');
+            const vpTotal = document.getElementById('vp_totalPaid');
+            function updateVpTotal(){ if (!vpNet || !vpCom || !vpTotal) return; const n=parseFloat(vpNet.value)||0, c=parseFloat(vpCom.value)||0; vpTotal.value=(n+c).toFixed(2); }
+            if (vpNet) vpNet.addEventListener('input', updateVpTotal);
+            if (vpCom) vpCom.addEventListener('input', updateVpTotal);
+
+            const visaCreateForm = document.getElementById('visaCreateForm');
+            if (visaCreateForm) {
+                visaCreateForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const token = localStorage.getItem('token');
+                    if (!token) { alert('Please sign in again.'); window.location.replace('/'); return; }
+                    const payload = {
+                        customerName: document.getElementById('vp_customerName').value.trim(),
+                        country: document.getElementById('vp_country').value.trim(),
+                        netCost: document.getElementById('vp_netCost').value,
+                        commission: document.getElementById('vp_commission').value,
+                        totalPaid: document.getElementById('vp_totalPaid').value,
+                        requestedDate: document.getElementById('vp_requestedDate').value,
+                        paymentStatus: document.getElementById('vp_paymentStatus').value,
+                        refNo: document.getElementById('vp_refNo').value.trim(),
+                        contactPersonName: document.getElementById('vp_contactPersonName').value.trim(),
+                        telephone: document.getElementById('vp_telephone').value.trim(),
+                        remarks: document.getElementById('vp_remarks').value.trim(),
+                    };
+                    try {
+                        const btn = visaCreateForm.querySelector('button[type="submit"]');
+                        if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+                        const res = await fetch('/api/visas', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                            body: JSON.stringify(payload)
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok) {
+                            if (res.status === 401 || res.status === 422) { localStorage.clear(); alert('Session expired. Please sign in again.'); window.location.replace('/'); return; }
+                            const msg = (data && (data.error || data.message)) ? (data.error || data.message) : 'Failed to save visa';
+                            const details = data && data.details ? (' - ' + data.details) : '';
+                            throw new Error(msg + details);
+                        }
+                        alert('Visa saved successfully.');
+                        visaCreateForm.reset(); updateVpTotal();
+                    } catch (err) {
+                        alert('Error: ' + (err.message || err));
+                    } finally {
+                        const btn = visaCreateForm.querySelector('button[type="submit"]');
+                        if (btn) { btn.disabled = false; btn.textContent = 'Save Visa'; }
+                    }
+                });
+            }
+         };
+         </script>
+     <!-- Add Animate.css for entrance animations -->
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+ </body>
+ </html>
+
+<style>
+      #reportsCenterBackdrop { display:none; position:fixed; inset:0; background: rgba(0,0,0,0.45); z-index: 4000; }
+      #reportsCenterModal { display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); width:min(1100px,96vw); max-height:90vh; overflow:auto; background:#fff; border-radius:18px; box-shadow: 0 12px 36px rgba(0,0,0,0.3); z-index: 4001; }
+      #reportsCenterModal .modal-header { position:sticky; top:0; background:#fff; z-index:1; border-bottom:1px solid #eee; }
+    </style>
+    <div id="reportsCenterBackdrop"></div>
+    <div id="reportsCenterModal">
+      <div class="modal-header p-3 d-flex align-items-center justify-content-between">
+        <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Reports</h5>
+        <button id="closeReportsCenter" class="btn btn-light"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="p-3">
+        <!-- Global date range filters -->
+        <div class="row g-2 align-items-end mb-3">
+          <div class="col-md-3">
+            <label class="form-label">From</label>
+            <input type="date" id="rep_from" class="form-control">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">To</label>
+            <input type="date" id="rep_to" class="form-control">
+          </div>
+          <div class="col-md-3">
+            <button id="rep_apply" class="btn btn-primary w-100"><i class="fas fa-filter me-1"></i> Apply</button>
+          </div>
+          <div class="col-md-3">
+            <button id="rep_clear" class="btn btn-light w-100"><i class="fas fa-eraser me-1"></i> Clear</button>
+          </div>
+        </div>
+        <ul class="nav nav-tabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#ticketsPaneC" type="button" role="tab">Ticket Sales</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#cargoPaneC" type="button" role="tab">Cargo</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#visasPaneC" type="button" role="tab">Visa</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#transportPaneC" type="button" role="tab">Transport</button>
+          </li>
+        </ul>
+        <div class="tab-content mt-3">
+          <div class="tab-pane fade show active" id="ticketsPaneC" role="tabpanel">
+            <div class="d-flex justify-content-between mb-2">
+              <div id="ticketsLoadingC" class="text-secondary" style="display:none;">Loading ticket sales...</div>
+              <div>
+                <button id="ticketsPrint" class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-print me-1"></i> Print</button>
+                <button id="ticketsPDF" class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-file-pdf me-1"></i> PDF</button>
+                <button id="ticketsExcel" class="btn btn-sm btn-outline-secondary me-2"><i class="fas fa-file-excel me-1"></i> Excel</button>
+                <button id="ticketsExportPDF" class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-file-pdf me-1"></i> Export PDF</button>
+                <button id="ticketsExport" class="btn btn-sm btn-outline-secondary"><i class="fas fa-file-csv me-1"></i> Export CSV</button>
+                <select id="ticketsPageSize" class="form-select form-select-sm d-inline-block" style="width:auto;">
+                  <option value="10">10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-striped table-bordered table-sm align-middle report-table">
+                <thead>
+                  <tr>
+                    <th>#</th><th>Names</th><th>Route</th><th>Airline/Agency</th><th>PNR</th><th>Net</th><th>Paid</th><th>CMM</th><th>Total Paid</th><th>Issue</th><th>Departure</th><th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="ticketsTableBodyC"></tbody>
+                <tfoot>
+                  <tr>
+                    <th colspan="5" class="text-end">Totals (filtered):</th>
+                    <th id="ticketsTotalNet">0.00</th>
+                    <th id="ticketsTotalPaid">0.00</th>
+                    <th id="ticketsTotalCmm">0.00</th>
+                    <th id="ticketsTotalTotal">0.00</th>
+                    <th colspan="3"></th>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+              <small id="ticketsPageInfo" class="text-secondary"></small>
+              <div class="btn-group">
+                <button id="ticketsPrev" class="btn btn-sm btn-outline-primary">Prev</button>
+                <button id="ticketsNext" class="btn btn-sm btn-outline-primary">Next</button>
+              </div>
+            </div>
+          </div>
+          <div class="tab-pane fade" id="cargoPaneC" role="tabpanel">
+            <div class="d-flex justify-content-between mb-2">
+              <div id="cargoLoadingC" class="text-secondary" style="display:none;">Loading cargo...</div>
+              <div>
+                <button id="cargoPrint" class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-print me-1"></i> Print</button>
+                <button id="cargoPDF" class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-file-pdf me-1"></i> PDF</button>
+                <button id="cargoExcel" class="btn btn-sm btn-outline-secondary me-2"><i class="fas fa-file-excel me-1"></i> Excel</button>
+                <button id="cargoExportPDF" class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-file-pdf me-1"></i> Export PDF</button>
+                <button id="cargoExport" class="btn btn-sm btn-outline-secondary"><i class="fas fa-file-csv me-1"></i> Export CSV</button>
+                <select id="cargoPageSize" class="form-select form-select-sm d-inline-block" style="width:auto;">
+                  <option value="10">10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-striped table-bordered table-sm align-middle report-table">
+                <thead>
+                  <tr>
+                    <th>#</th><th>Customer</th><th>Country</th><th>Net</th><th>Commission</th><th>Total</th><th>Requested</th><th>Status</th><th>Ref</th><th>Contact</th><th>Phone</th>
+                  </tr>
+                </thead>
+                <tbody id="cargoTableBodyC"></tbody>
+                <tfoot>
+                  <tr>
+                    <th colspan="3" class="text-end">Totals (filtered):</th>
+                    <th id="cargoTotalNet">0.00</th>
+                    <th id="cargoTotalCommission">0.00</th>
+                    <th id="cargoTotalTotal">0.00</th>
+                    <th colspan="5"></th>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+              <small id="cargoPageInfo" class="text-secondary"></small>
+              <div class="btn-group">
+                <button id="cargoPrev" class="btn btn-sm btn-outline-primary">Prev</button>
+                <button id="cargoNext" class="btn btn-sm btn-outline-primary">Next</button>
+              </div>
+            </div>
+          </div>
+          <div class="tab-pane fade" id="visasPaneC" role="tabpanel">
+            <div class="d-flex justify-content-between mb-2">
+              <div id="visasLoadingC" class="text-secondary" style="display:none;">Loading visas...</div>
+              <div>
+                <button id="visasPrint" class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-print me-1"></i> Print</button>
+                <button id="visasPDF" class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-file-pdf me-1"></i> PDF</button>
+                <button id="visasExcel" class="btn btn-sm btn-outline-secondary me-2"><i class="fas fa-file-excel me-1"></i> Excel</button>
+                <button id="visasExportPDF" class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-file-pdf me-1"></i> Export PDF</button>
+                <button id="visasExport" class="btn btn-sm btn-outline-secondary"><i class="fas fa-file-csv me-1"></i> Export CSV</button>
+                <select id="visasPageSize" class="form-select form-select-sm d-inline-block" style="width:auto;">
+                  <option value="10">10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-striped table-bordered table-sm align-middle report-table">
+                <thead>
+                  <tr>
+                    <th>#</th><th>Customer</th><th>Country</th><th>Net</th><th>Commission</th><th>Total</th><th>Requested</th><th>Status</th><th>Ref</th><th>Contact</th><th>Phone</th>
+                  </tr>
+                </thead>
+                <tbody id="visasTableBodyC"></tbody>
+                <tfoot>
+                  <tr>
+                    <th colspan="3" class="text-end">Totals (filtered):</th>
+                    <th id="visasTotalNet">0.00</th>
+                    <th id="visasTotalCommission">0.00</th>
+                    <th id="visasTotalTotal">0.00</th>
+                    <th colspan="5"></th>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+              <small id="visasPageInfo" class="text-secondary"></small>
+              <div class="btn-group">
+                <button id="visasPrev" class="btn btn-sm btn-outline-primary">Prev</button>
+                <button id="visasNext" class="btn btn-sm btn-outline-primary">Next</button>
+              </div>
+            </div>
+          </div>
+          <div class="tab-pane fade" id="transportPaneC" role="tabpanel">
+            <div class="d-flex justify-content-between mb-2">
+              <div id="transportLoadingC" class="text-secondary" style="display:none;">Loading transport...</div>
+              <div>
+                <button id="transportPrint" class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-print me-1"></i> Print</button>
+                <button id="transportPDF" class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-file-pdf me-1"></i> PDF</button>
+                <button id="transportExcel" class="btn btn-sm btn-outline-secondary me-2"><i class="fas fa-file-excel me-1"></i> Excel</button>
+                <button id="transportExportPDF" class="btn btn-sm btn-outline-secondary me-1"><i class="fas fa-file-pdf me-1"></i> Export PDF</button>
+                <button id="transportExport" class="btn btn-sm btn-outline-secondary"><i class="fas fa-file-csv me-1"></i> Export CSV</button>
+                <select id="transportPageSize" class="form-select form-select-sm d-inline-block" style="width:auto;">
+                  <option value="10">10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-striped table-bordered table-sm align-middle report-table">
+                <thead>
+                  <tr>
+                    <th>#</th><th>Customer</th><th>Agency Ref</th><th>Pickup</th><th>Dropoff</th><th>Cost</th><th>Commission</th><th>Total</th><th>Date</th><th>Telephone</th><th>Vehicle</th>
+                  </tr>
+                </thead>
+                <tbody id="transportTableBodyC"></tbody>
+                <tfoot>
+                  <tr>
+                    <th colspan="5" class="text-end">Totals (filtered):</th>
+                    <th id="transportTotalCost">0.00</th>
+                    <th id="transportTotalCommission">0.00</th>
+                    <th id="transportTotalTotal">0.00</th>
+                    <th colspan="3"></th>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+              <small id="transportPageInfo" class="text-secondary"></small>
+              <div class="btn-group">
+                <button id="transportPrev" class="btn btn-sm btn-outline-primary">Prev</button>
+                <button id="transportNext" class="btn btn-sm btn-outline-primary">Next</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+<script>
+            // Helpers: get filtered rows per entity
+            function getFilteredRows(entity){
+              const from = document.getElementById('rep_from').value; const to = document.getElementById('rep_to').value;
+              switch(entity){
+                case 'tickets': return DATASETS.tickets.filter(r=> inRange(r.created_at||r.date_issue, from, to));
+                case 'cargo': return DATASETS.cargo.filter(r=> inRange(r.created_at||r.requested_date, from, to));
+                case 'visas': return DATASETS.visas.filter(r=> inRange(r.created_at||r.requested_date, from, to));
+                case 'transport': return DATASETS.transport.filter(r=> inRange(r.created_at||r.date, from, to));
+              }
+              return [];
+            }
+
+            // Print helper
+            function printTable(entity, headers, accessor){
+              const rows = getFilteredRows(entity);
+              let html = '<html><head><title>Reports</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"></head><body class="p-3">';
+              html += '<h4>'+entity.charAt(0).toUpperCase()+entity.slice(1)+' Report</h4>';
+              html += '<table class="table table-bordered table-sm"><thead><tr>'+headers.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>';
+              rows.forEach((r,i)=>{ html += '<tr>'+accessor(r,i+1).map(v=>`<td>${v??''}</td>`).join('')+'</tr>'; });
+              html += '</tbody></table></body></html>'; 
+              const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.focus(); w.print();
+            }
+
+            // PDF helpers (robust to different jsPDF globals and missing plugin)
+            function getJsPDFCtor(){
+              try {
+                if (window.jspdf && window.jspdf.jsPDF) return window.jspdf.jsPDF;
+                if (window.jsPDF) return window.jsPDF;
+              } catch(e) {}
+              return null;
+            }
+            function renderRowsToDoc(doc, headers, rows){
+              if (doc && typeof doc.autoTable === 'function') {
+                doc.autoTable({ head:[headers], body: rows, startY: 50, styles: { fontSize: 8 } });
+              } else {
+                // Fallback: simple text table if AutoTable plugin is not available
+                const colWidths = headers.map(h=>Math.max(80, String(h).length*7));
+                let y = 50, x = 40;
+                const lineHeight = 14;
+                const drawRow = (row)=>{
+                  let cx = x;
+                  row.forEach((cell, idx)=>{ doc.text(String(cell ?? ''), cx, y); cx += colWidths[idx]; });
+                  y += lineHeight;
+                };
+                drawRow(headers);
+                rows.forEach(drawRow);
+              }
+            }
+            function pdfTable(entity, headers, accessor, filename){
+              const JsPDF = getJsPDFCtor();
+              if (!JsPDF) { alert('PDF library not loaded.'); return; }
+              const doc = new JsPDF('l','pt','a4');
+              const rows = getFilteredRows(entity).map((r,i)=>accessor(r,i+1));
+              doc.text(entity.charAt(0).toUpperCase()+entity.slice(1)+' Report', 40, 30);
+              renderRowsToDoc(doc, headers, rows);
+              doc.save(filename);
+            }
+
+            // Excel helper with styling (xlsx-js-style)
+            function excelTable(entity, headers, accessor, filename){
+              if (typeof XLSX === 'undefined' || !XLSX.utils || !XLSX.writeFile) {
+                alert('Excel library not loaded.');
+                return;
+              }
+              const rows = getFilteredRows(entity).map((r,i)=>accessor(r,i+1));
+              const aoa = [headers, ...rows];
+              const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+              // Column widths for readability
+              const colWidths = headers.map(h=>({ wch: Math.max(12, String(h).length + 2) }));
+              ws['!cols'] = colWidths;
+
+              // Header style: dark blue background, white bold text
+              const headerStyle = { fill:{ fgColor:{ rgb:'1F4E78' } }, font:{ bold:true, color:{ rgb:'FFFFFF' } }, alignment:{ horizontal:'center', vertical:'center' }, border:{ top:{style:'thin',color:{rgb:'CCCCCC'}}, left:{style:'thin',color:{rgb:'CCCCCC'}}, right:{style:'thin',color:{rgb:'CCCCCC'}}, bottom:{style:'thin',color:{rgb:'CCCCCC'}} } };
+              for (let c = 0; c < headers.length; c++){
+                const ref = XLSX.utils.encode_cell({ r:0, c });
+                if (ws[ref]) ws[ref].s = headerStyle;
+              }
+
+              // Numeric columns (Net, Paid, CMM, Total) right aligned
+              const numCols = ['Net','Paid','CMM','Total'].map(h=>headers.indexOf(h)).filter(i=>i>=0);
+              for (let r=1; r<=rows.length; r++){
+                numCols.forEach(c=>{
+                  const ref = XLSX.utils.encode_cell({ r, c });
+                  if (ws[ref]) {
+                    ws[ref].t = 'n';
+                    ws[ref].s = { alignment:{ horizontal:'right' } };
+                  }
+                });
+              }
+
+              // Title merged row
+              const title = entity.toUpperCase() + ' REPORT';
+              XLSX.utils.sheet_add_aoa(ws, [[title]], { origin: 'A1' });
+              ws['!merges'] = ws['!merges'] || [];
+              ws['!merges'].push({ s:{r:0,c:0}, e:{r:0,c:headers.length-1} });
+              const titleCell = ws['A1'];
+              if (titleCell) titleCell.s = { font:{ bold:true, sz:14, color:{rgb:'FFFFFF'} }, fill:{ fgColor:{rgb:'1F4E78'} }, alignment:{ horizontal:'center' } };
+
+              const wb = XLSX.utils.book_new();
+              XLSX.utils.book_append_sheet(wb, ws, 'Report');
+              try {
+                XLSX.writeFile(wb, filename, { bookType: 'xlsx' });
+              } catch (e) {
+                console.error('Excel write failed', e);
+                alert('Failed to generate Excel.');
+              }
+            }
+
+            // Wire buttons for each tab
+            function bindExports(prefix, entity, headers, accessor){
+              const p = document.getElementById(prefix+'Print');
+              const pdf = document.getElementById(prefix+'PDF');
+              const xls = document.getElementById(prefix+'Excel');
+              if (!p) return;
+              p.addEventListener('click', ()=>printTable(entity, headers, accessor));
+              if (pdf) pdf.addEventListener('click', ()=>pdfTable(entity, headers, accessor, entity+'.pdf'));
+              if (xls) xls.addEventListener('click', ()=>excelTable(entity, headers, accessor, entity+'.xlsx'));
+            }
+
+            bindExports('tickets', 'tickets', ['#','Names','Route','Airline/Agency','PNR','Net','Paid','CMM','Total','Issue','Departure','Status'],
+              (r,i)=>[i, r.names||'', r.route||'', r.airline_fac_agency||'', r.pnr_ref||'', Number(r.net_fare||0).toFixed(2), Number(r.paid||0).toFixed(2), Number(r.cmm||0).toFixed(2), Number(r.total_paid||0).toFixed(2), r.date_issue||'', r.date_departure||'', r.payment_status||''],
+              'tickets.csv');
+            bindExports('cargo', 'cargo', ['#','Customer','Country','Net','Commission','Total','Requested','Status','Ref','Contact','Phone'],
+              (r,i)=>[i, r.customer_name||'', r.country||'', Number(r.net_cost||0).toFixed(2), Number(r.commission||0).toFixed(2), Number(r.total_paid||0).toFixed(2), r.requested_date||'', r.payment_status||'', r.ref_no||'', r.contact_person_name||'', r.telephone||''],
+              'cargo.csv');
+            bindExports('visas', 'visas', ['#','Customer','Country','Net','Commission','Total','Requested','Status','Ref','Contact','Phone'],
+              (r,i)=>[i, r.customer_name||'', r.country||'', Number(r.net_cost||0).toFixed(2), Number(r.commission||0).toFixed(2), Number(r.total_paid||0).toFixed(2), r.requested_date||'', r.payment_status||'', r.ref_no||'', r.contact_person_name||'', r.telephone||''],
+              'visas.csv');
+            bindExports('transport', 'transport', ['#','Customer','Agency Ref','Pickup','Dropoff','Cost','Commission','Total','Date','Telephone','Vehicle'],
+              (r,i)=>[i, r.customer_name||'', r.agency_ref||'', r.pickup_point||'', r.dropoff_point||'', Number(r.cost||0).toFixed(2), Number(r.commission||0).toFixed(2), Number(r.total||0).toFixed(2), r.date||'', r.telephone||'', r.vehicle||''],
+              'transport.csv');
+
+            // Apply/Clear filters
+            const repApply = document.getElementById('rep_apply');
+            const repClear = document.getElementById('rep_clear');
+            function autoApplyFilters(){
+              STATE.tickets.page=1; STATE.cargo.page=1; STATE.visas.page=1; STATE.transport.page=1;
+              renderTickets(); renderCargo(); renderVisas(); renderTransport();
+            }
+            if (repApply) repApply.addEventListener('click', autoApplyFilters);
+            if (repClear) repClear.addEventListener('click', ()=>{ document.getElementById('rep_from').value=''; document.getElementById('rep_to').value=''; autoApplyFilters(); });
+
+            // Debounced auto-apply when the date inputs change
+            const repFrom = document.getElementById('rep_from');
+            const repTo = document.getElementById('rep_to');
+            function debounce(fn, ms){ let t; return (...args)=>{ clearTimeout(t); t=setTimeout(()=>fn.apply(this,args), ms); }; }
+            const debouncedAuto = debounce(autoApplyFilters, 300);
+            if (repFrom) repFrom.addEventListener('change', debouncedAuto);
+            if (repTo) repTo.addEventListener('change', debouncedAuto);
+
+            // Centered modal open/close helpers
+            const centerBackdrop = document.getElementById('reportsCenterBackdrop');
+            const centerModal = document.getElementById('reportsCenterModal');
+            const closeCenterBtn = document.getElementById('closeReportsCenter');
+            function openCenter(){
+              centerBackdrop.style.display='block';
+              centerModal.style.display='block';
+              // Load data, then auto-apply current date filters
+              Promise.resolve(loadAllReportsCenter()).then(()=>{
+                if (typeof autoApplyFilters === 'function') autoApplyFilters();
+              });
+            }
+            function closeCenter(){ centerBackdrop.style.display='none'; centerModal.style.display='none'; }
+            if (closeCenterBtn) closeCenterBtn.addEventListener('click', closeCenter);
+            if (centerBackdrop) centerBackdrop.addEventListener('click', closeCenter);
+
+            // Open centered modal when clicking Reports sidebar or button
+            const reportsSidebarBtn = Array.from(document.querySelectorAll('.sidebar .sidebar-link'))
+              .find(b => b.dataset && b.dataset.section === 'reportsSection');
+            if (reportsSidebarBtn) reportsSidebarBtn.addEventListener('click', (e)=>{ 
+              e.preventDefault(); 
+              const t = localStorage.getItem('token');
+              if (!t) { alert('Please sign in to view reports.'); window.location.replace('/'); return; }
+              // Render the modal markup inline into the reports section
+              const host = document.getElementById('reportsInline');
+              if (host && centerModal) {
+                host.innerHTML = centerModal.innerHTML;
+                host.querySelectorAll('[style]')
+                  .forEach(el=>{ el.style.removeProperty('display'); });
+              }
+              document.querySelectorAll('.section').forEach(sec => sec.style.display = 'none');
+              const rs = document.getElementById('reportsSection');
+              if (rs) rs.style.display = 'block';
+              // Load data for inline view
+              Promise.resolve(loadAllReportsCenter()).then(()=>{
+                if (typeof autoApplyFilters === 'function') autoApplyFilters();
+              });
+            });
+            // Remove modal/backdrop elements since we'll render inline
+            if (centerBackdrop) centerBackdrop.remove();
+
+            // Invoice section logic
+            function formatMoney(n){ return Number(n||0).toFixed(2); }
+            function recalcInvoice(){
+              const rows = Array.from(document.querySelectorAll('#invItemsBody tr'));
+              let subtotal = 0;
+              rows.forEach(tr=>{
+                const qty = parseFloat(tr.querySelector('[data-qty]').value||0);
+                const price = parseFloat(tr.querySelector('[data-price]').value||0);
+                const amt = qty * price;
+                tr.querySelector('[data-amount]').textContent = formatMoney(amt);
+                subtotal += amt;
+              });
+              document.getElementById('invSubtotal').textContent = formatMoney(subtotal);
+              const rate = parseFloat(document.getElementById('invTaxRate').value||0);
+              const taxAmt = subtotal * (rate/100);
+              document.getElementById('invTaxAmount').textContent = formatMoney(taxAmt);
+              document.getElementById('invTotal').textContent = formatMoney(subtotal + taxAmt);
+            }
+            function addInvRow(desc='', qty=1, price=0){
+              const tbody = document.getElementById('invItemsBody');
+              const tr = document.createElement('tr');
+              tr.innerHTML = `
+                <td><input type="text" class="form-control" data-desc value="${desc}"></td>
+                <td><input type="number" class="form-control" data-qty min="0" step="1" value="${qty}"></td>
+                <td><input type="number" class="form-control" data-price min="0" step="0.01" value="${price}"></td>
+                <td class="text-end" data-amount>0.00</td>
+                <td><button class="btn btn-outline-danger btn-sm" data-remove><i class="fas fa-trash"></i></button></td>
+              `;
+              tbody.appendChild(tr);
+              tr.querySelector('[data-qty]').addEventListener('input', recalcInvoice);
+              tr.querySelector('[data-price]').addEventListener('input', recalcInvoice);
+              tr.querySelector('[data-remove]').addEventListener('click', ()=>{ tr.remove(); recalcInvoice(); });
+              recalcInvoice();
+            }
+            function initInvoice(){
+              const num = 'INV-' + new Date().getFullYear() + '-' + String(Math.floor(Math.random()*9000)+1000);
+              const today = new Date().toISOString().slice(0,10);
+              document.getElementById('invNumber').value = num;
+              document.getElementById('invDate').value = today;
+              document.getElementById('invDueDate').value = today;
+              document.getElementById('invTaxRate').addEventListener('input', recalcInvoice);
+              document.getElementById('invAddItem').addEventListener('click', ()=>addInvRow());
+              if (!document.getElementById('invItemsBody').children.length){
+                addInvRow('Service', 1, 0);
+              }
+              document.getElementById('invGeneratePDF').addEventListener('click', async ()=>{
+                const JsPDF = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
+                if (!JsPDF) { alert('PDF library not loaded.'); return; }
+                const doc = new JsPDF('p','pt','a4');
+
+                // Helpers
+                const mm = (n)=> n; // already using points; keep simple
+                async function loadLogo(){
+                  try {
+                    const res = await fetch('/static/logo.png');
+                    if (!res.ok) return null;
+                    const blob = await res.blob();
+                    return new Promise((resolve)=>{ const r=new FileReader(); r.onload=()=>resolve(r.result); r.readAsDataURL(blob); });
+                  } catch{ return null; }
+                }
+
+                // Header border
+                doc.setDrawColor(34,139,34); // green border
+                doc.setLineWidth(2);
+                doc.roundedRect(mm(24), mm(24), mm(548), mm(794-48), 8, 8); // page border
+
+                // Header with logo and company info
+                let x = 40, y = 50;
+                const logo = await loadLogo();
+                if (logo) {
+                  try { doc.addImage(logo, 'PNG', x, y-4, 170, 50); } catch(_) {}
+                } else {
+                  doc.setFontSize(14); doc.setTextColor(255,140,0); doc.text('WANAAG TRAVEL', x, y);
+                  doc.setTextColor(48,128,0); doc.text('AND LOGISTICS', x, y+16);
+                  doc.setTextColor(0,0,0);
+                }
+                doc.setFontSize(10);
+                const info = [
+                  'COMPANY NAME: WANAAG TRAVEL AND LOGISTICS',
+                  'ADDRESS: KM4 Junction Waberi District',
+                  'CITY: Mogadishu Somalia',
+                  'CONTACT NO: 252614683707/ 252614683706 /842740',
+                  'EMAIL: travelwanaag@gmail.com'
+                ];
+                const infoStartY = y + 60; // start below the logo
+                const infoLineH = 16;
+                info.forEach((line,i)=> doc.text(line, x, infoStartY + i*infoLineH));
+
+                // Right side DATE / INVOICE NO
+                const date = (document.getElementById('invDate').value||'');
+                const invNo = (document.getElementById('invNumber').value||'');
+                doc.setFontSize(11); doc.setTextColor(0,66,134);
+                doc.text('DATE', 470, 58); doc.setTextColor(0,0,0); doc.text(date, 470, 72);
+                doc.setTextColor(0,66,134); doc.text('INVOICE NO', 470, 96); doc.setTextColor(0,0,0); doc.text(invNo, 470, 110);
+
+                // Center title with rounded box
+                doc.setDrawColor(255,165,0); doc.setLineWidth(2);
+                doc.roundedRect(40, 200, 512, 64, 10, 10);
+                doc.setTextColor(0,66,134); doc.setFontSize(22);
+                doc.text('INVOICE', 286, 240, { align:'center' });
+                doc.setTextColor(0,0,0);
+
+                // Invoice To
+                doc.setFontSize(11); doc.setTextColor(0,66,134); doc.text('INVOICE TO:', 40, 282);
+                doc.setTextColor(0,0,0); doc.text((document.getElementById('invBillTo').value||'').toUpperCase(), 40, 298);
+
+                // Build table (NO, DESCRIPTION, QTY, U.PRICE, TOTAL)
+                const headers = ['NO','DESCRIPTION','QTY','U.PRICE','TOTAL'];
+                const rows = Array.from(document.querySelectorAll('#invItemsBody tr')).map(tr=>{
+                  const d = tr.querySelector('[data-desc]').value||'';
+                  const q = parseFloat(tr.querySelector('[data-qty]').value||0);
+                  const p = parseFloat(tr.querySelector('[data-price]').value||0);
+                  const a = q*p;
+                  return [null, d, String(q), formatMoney(p), formatMoney(a)];
+                });
+                if (typeof doc.autoTable === 'function') {
+                  const body = rows.map((r,idx)=>{ r[0]=String(idx+1); return r; });
+                  doc.autoTable({
+                    head:[headers],
+                    body,
+                    startY: 320,
+                    styles:{ fontSize: 9 },
+                    headStyles:{ fontSize: 9, fillColor:[104,138,27], textColor:255 },
+                    theme:'grid',
+                    columnStyles:{ 0:{cellWidth:30}, 2:{cellWidth:50, halign:'right'}, 3:{cellWidth:80, halign:'right'}, 4:{cellWidth:80, halign:'right'} }
+                  });
+                } else {
+                  let y=320; doc.text(headers.join('  |  '), 40, y); y+=14; rows.forEach((r,idx)=>{ r[0]=String(idx+1); doc.text(r.join('  |  '), 40, y); y+=12; });
+                }
+                let y2 = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY + 12 : 270 + rows.length*12 + 12;
+                // Totals box at bottom-right
+                doc.setFontSize(10);
+                doc.text('TOTAL:', 470, y2+20); doc.setFontSize(11); doc.text(document.getElementById('invTotal').textContent, 520, y2+20);
+                const notes = (document.getElementById('invNotes').value||'').trim();
+                if (notes) { y2+=22; doc.setFontSize(10); doc.text('Notes:', 40, y2); y2+=14; doc.text(notes, 40, y2, { maxWidth: 520 }); }
+                doc.save((document.getElementById('invNumber').value||'invoice') + '.pdf');
+              });
+            }
+            // Initialize invoice when section is shown
+            const invoiceSidebarBtn = Array.from(document.querySelectorAll('.sidebar .sidebar-link'))
+              .find(b => b.dataset && b.dataset.section === 'invoiceSection');
+            if (invoiceSidebarBtn) invoiceSidebarBtn.addEventListener('click', ()=>{
+              setTimeout(()=>{ try { initInvoice(); } catch(e) { console.error(e); } }, 0);
+            });
+
+            // Receipts section logic
+            function recalcReceipt(){
+              const rows = Array.from(document.querySelectorAll('#rcptItemsBody tr'));
+              let total = 0;
+              rows.forEach(tr=>{
+                const qty = parseFloat(tr.querySelector('[data-rqty]').value||0);
+                const price = parseFloat(tr.querySelector('[data-rprice]').value||0);
+                const amt = qty * price;
+                tr.querySelector('[data-rtotal]').textContent = formatMoney(amt);
+                total += amt;
+              });
+              const t = document.getElementById('rcptTotal'); if (t) t.textContent = formatMoney(total);
+            }
+            function addReceiptRow(no, desc='', qty=1, price=0){
+              const tbody = document.getElementById('rcptItemsBody');
+              const tr = document.createElement('tr');
+              tr.innerHTML = `
+                <td class="text-center">${no}</td>
+                <td><input type="text" class="form-control" data-rdesc value="${desc}"></td>
+                <td><input type="number" class="form-control" data-rqty min="0" step="1" value="${qty}"></td>
+                <td><input type="number" class="form-control" data-rprice min="0" step="0.01" value="${price}"></td>
+                <td class="text-end" data-rtotal>0.00</td>
+                <td><button class="btn btn-outline-danger btn-sm" data-rremove><i class="fas fa-trash"></i></button></td>
+              `;
+              tbody.appendChild(tr);
+              tr.querySelector('[data-rqty]').addEventListener('input', recalcReceipt);
+              tr.querySelector('[data-rprice]').addEventListener('input', recalcReceipt);
+              tr.querySelector('[data-rremove]').addEventListener('click', ()=>{ tr.remove(); renumberReceiptRows(); recalcReceipt(); });
+              recalcReceipt();
+            }
+            function renumberReceiptRows(){
+              Array.from(document.querySelectorAll('#rcptItemsBody tr')).forEach((tr,i)=>{
+                tr.firstElementChild.textContent = String(i+1);
+              });
+            }
+            function initReceipt(){
+              const num = 'RCPT-' + new Date().getFullYear() + '-' + String(Math.floor(Math.random()*9000)+1000);
+              const today = new Date().toISOString().slice(0,10);
+              const n = document.getElementById('rcptNumber'); if (n) n.value = num;
+              const d = document.getElementById('rcptDate'); if (d) d.value = today;
+              const addBtn = document.getElementById('rcptAddItem'); if (addBtn) addBtn.onclick = ()=>{ addReceiptRow(document.querySelectorAll('#rcptItemsBody tr').length+1,'',1,0); };
+              if (!document.getElementById('rcptItemsBody').children.length){
+                addReceiptRow(1, '', 1, 0);
+              }
+              const genBtn = document.getElementById('rcptPDF'); if (genBtn) genBtn.onclick = async ()=>{
+                const JsPDF = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
+                if (!JsPDF) { alert('PDF library not loaded.'); return; }
+                const doc = new JsPDF('p','pt','a4');
+                // Border
+                doc.setDrawColor(34,139,34); doc.setLineWidth(2); doc.roundedRect(24,24,548,794-48,8,8);
+                // Header and logo
+                let x=40,y=50; let logo=null; try{ const r=await fetch('/static/logo.png'); if(r.ok){const b=await r.blob(); await new Promise(res=>{ const fr=new FileReader(); fr.onload=()=>{ logo=fr.result; res(); }; fr.readAsDataURL(b); }); } }catch{}
+                if (logo) { try{ doc.addImage(logo,'PNG',x,y-4,170,50); }catch{} }
+                doc.setFontSize(10);
+                const info=['COMPANY NAME: WANAAG TRAVEL AND LOGISTICS','ADDRESS: KM4 Junction Waberi District','CITY: Mogadishu Somalia','CONTACT NO: 252614683707/ 252614683706 /842740','EMAIL: travelwanaag@gmail.com'];
+                info.forEach((line,i)=> doc.text(line, x, y+60 + i*16));
+                const date = (document.getElementById('rcptDate').value||'');
+                const rcno = (document.getElementById('rcptNumber').value||'');
+                doc.setFontSize(11); doc.setTextColor(0,66,134);
+                doc.text('DATE', 470, 58); doc.setTextColor(0,0,0); doc.text(date, 470, 72);
+                doc.setTextColor(0,66,134); doc.text('RECEIPT NO', 470, 96); doc.setTextColor(0,0,0); doc.text(rcno, 470, 110);
+                // Title box
+                doc.setDrawColor(255,165,0); doc.setLineWidth(2); doc.roundedRect(40, 200, 512, 60, 10, 10);
+                doc.setTextColor(0,66,134); doc.setFontSize(22); doc.text('RECEIPT VOUCHER', 286, 236, {align:'center'}); doc.setTextColor(0,0,0);
+                // Received From
+                doc.setFontSize(11); doc.setTextColor(0,66,134); doc.text('RECEIVED FROM:', 40, 275);
+                doc.setTextColor(0,0,0); doc.text((document.getElementById('rcptFrom').value||'').toUpperCase(), 40, 292);
+                // Table rows
+                const headers=['NO','DESCRIPTION','QTY','U.PRICE','TOTAL'];
+                const rows = Array.from(document.querySelectorAll('#rcptItemsBody tr')).map((tr,i)=>{
+                  const dsc = tr.querySelector('[data-rdesc]').value||'';
+                  const q = parseFloat(tr.querySelector('[data-rqty]').value||0);
+                  const p = parseFloat(tr.querySelector('[data-rprice]').value||0);
+                  const a = q*p;
+                  return [String(i+1), dsc, String(q), formatMoney(p), formatMoney(a)];
+                });
+                if (typeof doc.autoTable === 'function') {
+                  doc.autoTable({ head:[headers], body: rows, startY: 310, styles:{ fontSize: 9 }, headStyles:{ fontSize: 9, fillColor:[104,138,27], textColor:255 }, theme:'grid', columnStyles:{0:{cellWidth:30},2:{cellWidth:50, halign:'right'},3:{cellWidth:80, halign:'right'},4:{cellWidth:80, halign:'right'}} });
+                } else {
+                  let y=310; doc.text(headers.join('  |  '), 40, y); y+=14; rows.forEach(r=>{ doc.text(r.join('  |  '), 40, y); y+=12; });
+                }
+                let y2 = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY + 12 : 310 + rows.length*12 + 12;
+                doc.setFontSize(11); doc.text('TOTAL: ' + (document.getElementById('rcptTotal').textContent||'0.00'), 480, y2+20);
+                const notes = (document.getElementById('rcptNotes').value||'').trim(); if (notes){ y2+=22; doc.setFontSize(10); doc.text('Notes:', 40, y2); y2+=14; doc.text(notes, 40, y2, { maxWidth: 520 }); }
+                doc.save((document.getElementById('rcptNumber').value||'receipt') + '.pdf');
+              };
+              const prBtn = document.getElementById('rcptPrint'); if (prBtn) prBtn.onclick = ()=>{
+                const rows = Array.from(document.querySelectorAll('#rcptItemsBody tr')).map((tr,i)=>({
+                  no: String(i+1), desc: tr.querySelector('[data-rdesc]').value||'', qty: tr.querySelector('[data-rqty]').value||'0', price: Number(tr.querySelector('[data-rprice]').value||0).toFixed(2), total: tr.querySelector('[data-rtotal]').textContent||'0.00'
+                }));
+                const html = `<!doctype html><html><head><meta charset="utf-8"><title>Receipt Voucher</title>
+                <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+                <style> body{padding:24px;} table{font-size:12px;} .title{font-size:18px;font-weight:600;} .totals{width:260px;margin-left:auto;} </style>
+                </head><body>
+                <div class="title mb-2">Receipt Voucher - ${document.getElementById('rcptNumber').value}</div>
+                <div class="mb-2">Date: ${document.getElementById('rcptDate').value||''}</div>
+                <div class="mb-2">Received From: ${document.getElementById('rcptFrom').value||''}</div>
+                <table class="table table-bordered table-sm"><thead class="table-light"><tr><th>No</th><th>Description</th><th>Qty</th><th>U.Price</th><th>Total</th></tr></thead><tbody>
+                ${rows.map(r=>`<tr><td>${r.no}</td><td>${r.desc}</td><td>${r.qty}</td><td>${r.price}</td><td>${r.total}</td></tr>`).join('')}</tbody></table>
+                <div class="totals"><div class="d-flex justify-content-between"><span>Total</span><strong>${document.getElementById('rcptTotal').textContent}</strong></div></div>
+                <scr"+"ipt>window.print();</scr"+"ipt></body></html>`;
+                const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.focus();
+              };
+            }
+            const receiptsSidebarBtn = Array.from(document.querySelectorAll('.sidebar .sidebar-link')).find(b=>b.dataset && b.dataset.section==='receiptsSection');
+            if (receiptsSidebarBtn) receiptsSidebarBtn.addEventListener('click', ()=>{ setTimeout(()=>{ try{ initReceipt(); }catch(e){ console.error(e);} },0); });
+
+            // Print invoice (opens a clean printable window)
+            const invPrintBtn = document.getElementById('invPrint');
+            if (invPrintBtn) invPrintBtn.addEventListener('click', ()=>{
+              const rows = Array.from(document.querySelectorAll('#invItemsBody tr')).map(tr=>({
+                desc: tr.querySelector('[data-desc]').value||'',
+                qty: tr.querySelector('[data-qty]').value||'0',
+                price: Number(tr.querySelector('[data-price]').value||0).toFixed(2),
+                amount: tr.querySelector('[data-amount]').textContent||'0.00'
+              }));
+              const notesText = (document.getElementById('invNotes').value||'').trim();
+              const notesHtml = notesText ? '<div class="mt-3"><strong>Notes</strong><div>' + notesText.replace(/\n/g,'<br>') + '</div></div>' : '';
+              const html = `<!doctype html><html><head><meta charset="utf-8"><title>Invoice Print</title>
+                <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+                <style> body{padding:24px;} .totals{width:260px; margin-left:auto;} .totals .row{margin:0;} .title{font-size:18px; font-weight:600;} table{font-size:12px;} </style>
+                </head><body>
+                <div class="d-flex justify-content-between mb-2"><div class="title">Invoice - ${document.getElementById('invNumber').value}</div><div>${new Date().toLocaleString()}</div></div>
+                <div class="mb-2">Date: ${document.getElementById('invDate').value||''} &nbsp;&nbsp; Due: ${document.getElementById('invDueDate').value||''}</div>
+                <div class="mb-3">Bill To: ${document.getElementById('invBillTo').value||''}<br>Phone: ${document.getElementById('invPhone').value||''}<br>Reference: ${document.getElementById('invReference').value||''}</div>
+                <table class="table table-bordered table-sm"><thead class="table-light"><tr><th>Description</th><th style="width:80px">Qty</th><th style="width:120px">Unit Price</th><th style="width:120px">Amount</th></tr></thead>
+                <tbody>
+                ${rows.map(r=>`<tr><td>${r.desc}</td><td>${r.qty}</td><td>${r.price}</td><td>${r.amount}</td></tr>`).join('')}
+                </tbody></table>
+                <div class="totals">
+                  <div class="d-flex justify-content-between"><span>Subtotal</span><strong>${document.getElementById('invSubtotal').textContent}</strong></div>
+                  <div class="d-flex justify-content-between"><span>Tax</span><strong>${document.getElementById('invTaxAmount').textContent}</strong></div>
+                  <hr>
+                  <div class="d-flex justify-content-between"><span>Total</span><strong>${document.getElementById('invTotal').textContent}</strong></div>
+                </div>
+                ${notesHtml}
+                <scr"+"ipt>
+                  window.addEventListener('load', function(){
+                    try { window.focus(); } catch(e) {}
+                    try { window.print(); } catch(e) {}
+                    setTimeout(function(){ try { window.close(); } catch(e) {} }, 500);
+                  });
+                </scr"+"ipt>
+                </body></html>`;
+              const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.focus();
+            });
+
+            async function fetchJSON(url){
+              const token = localStorage.getItem('token');
+              if (!token) {
+                alert('Please sign in again.');
+                window.location.replace('/');
+                throw new Error('No token');
+              }
+              const res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + token } });
+              if (!res.ok) {
+                let msg = await res.text();
+                try { msg = JSON.parse(msg); } catch (_) {}
+                // If token invalid/expired, reset and redirect
+                if (res.status === 401 || res.status === 422) {
+                  localStorage.removeItem('token');
+                  alert('Session expired. Please sign in again.');
+                  window.location.replace('/');
+                  throw new Error('Invalid token');
+                }
+                throw new Error(typeof msg === 'string' ? msg : JSON.stringify(msg));
+              }
+              return res.json();
+            }
+
+            function setRows(tbody, rows, mapFn){
+              if (!tbody) return;
+              tbody.innerHTML = '';
+              rows.forEach((row, idx)=>{
+                const tr = document.createElement('tr');
+                tr.innerHTML = mapFn(row, idx+1);
+                tbody.appendChild(tr);
+              });
+            }
+
+            async function loadTickets(){
+              const loading = document.getElementById('ticketsLoading');
+              const body = document.getElementById('ticketsTableBody');
+              try{
+                if (loading) loading.style.display = 'block';
+                const data = await fetchJSON('/api/tickets');
+                const rows = data.tickets || [];
+                setRows(body, rows, (r,i)=>`
+                  <td>${i}</td><td>${r.names||''}</td><td>${r.route||''}</td><td>${r.airline_fac_agency||''}</td><td>${r.pnr_ref||''}</td>
+                  <td>${Number(r.net_fare||0).toFixed(2)}</td><td>${Number(r.paid||0).toFixed(2)}</td><td>${Number(r.cmm||0).toFixed(2)}</td><td>${Number(r.total_paid||0).toFixed(2)}</td>
+                  <td>${r.date_issue||''}</td><td>${r.date_departure||''}</td><td>${r.payment_status||''}</td>
+                `);
+              } catch(e){ alert('Failed to load tickets: ' + (e.message||e)); }
+              finally{ if (loading) loading.style.display = 'none'; }
+            }
+
+            async function loadCargo(){
+              const loading = document.getElementById('cargoLoading');
+              const body = document.getElementById('cargoTableBody');
+              try{
+                if (loading) loading.style.display = 'block';
+                const data = await fetchJSON('/api/cargo');
+                const rows = data.cargo || [];
+                setRows(body, rows, (r,i)=>`
+                  <td>${i}</td><td>${r.customer_name||''}</td><td>${r.country||''}</td>
+                  <td>${Number(r.net_cost||0).toFixed(2)}</td><td>${Number(r.commission||0).toFixed(2)}</td><td>${Number(r.total_paid||0).toFixed(2)}</td>
+                  <td>${r.requested_date||''}</td><td>${r.payment_status||''}</td><td>${r.ref_no||''}</td>
+                  <td>${r.contact_person_name||''}</td><td>${r.telephone||''}</td>
+                `);
+              } catch(e){ alert('Failed to load cargo: ' + (e.message||e)); }
+              finally{ if (loading) loading.style.display = 'none'; }
+            }
+
+            async function loadVisas(){
+              const loading = document.getElementById('visasLoading');
+              const body = document.getElementById('visasTableBody');
+              try{
+                if (loading) loading.style.display = 'block';
+                const data = await fetchJSON('/api/visas');
+                const rows = data.visas || [];
+                setRows(body, rows, (r,i)=>`
+                  <td>${i}</td><td>${r.customer_name||''}</td><td>${r.country||''}</td>
+                  <td>${Number(r.net_cost||0).toFixed(2)}</td><td>${Number(r.commission||0).toFixed(2)}</td><td>${Number(r.total_paid||0).toFixed(2)}</td>
+                  <td>${r.requested_date||''}</td><td>${r.payment_status||''}</td><td>${r.ref_no||''}</td>
+                  <td>${r.contact_person_name||''}</td><td>${r.telephone||''}</td>
+                `);
+              } catch(e){ alert('Failed to load visas: ' + (e.message||e)); }
+              finally{ if (loading) loading.style.display = 'none'; }
+            }
+
+            async function loadTransport(){
+              const loading = document.getElementById('transportLoading');
+              const body = document.getElementById('transportTableBody');
+              try{
+                if (loading) loading.style.display = 'block';
+                const data = await fetchJSON('/api/transport');
+                const rows = data.transport || [];
+                setRows(body, rows, (r,i)=>`
+                  <td>${i}</td><td>${r.customer_name||''}</td><td>${r.agency_ref||''}</td><td>${r.pickup_point||''}</td><td>${r.dropoff_point||''}</td>
+                  <td>${Number(r.cost||0).toFixed(2)}</td><td>${Number(r.commission||0).toFixed(2)}</td><td>${Number(r.total||0).toFixed(2)}</td>
+                  <td>${r.date||''}</td><td>${r.telephone||''}</td><td>${r.vehicle||''}</td>
+                `);
+              } catch(e){ alert('Failed to load transport: ' + (e.message||e)); }
+              finally{ if (loading) loading.style.display = 'none'; }
+            }
+
+            async function loadAllReports(){ await Promise.all([loadTickets(), loadCargo(), loadVisas(), loadTransport()]); }
+
+            // Center variants reuse the same endpoints and mapping
+            async function loadTicketsCenter(){
+              const loading = document.getElementById('ticketsLoadingC');
+              const body = document.getElementById('ticketsTableBodyC');
+              try{ if (loading) loading.style.display='block'; const d=await fetchJSON('/api/tickets'); DATASETS.tickets=d.tickets||[]; renderTickets();
+              } catch(e){ alert('Failed to load tickets: '+(e.message||e)); } finally{ if (loading) loading.style.display='none'; }
+            }
+            function renderTickets(){
+              const body = document.getElementById('ticketsTableBodyC');
+              const pageInfo = document.getElementById('ticketsPageInfo');
+              const from = document.getElementById('rep_from').value; const to = document.getElementById('rep_to').value;
+              const filtered = DATASETS.tickets.filter(r=> inRange(r.created_at||r.date_issue, from, to));
+              const pageSize = parseInt(document.getElementById('ticketsPageSize').value||STATE.tickets.size,10); STATE.tickets.size = pageSize;
+              const {slice, page, pages, total} = paginate(filtered, STATE.tickets.page, pageSize);
+              STATE.tickets.page = page;
+              setRows(body, slice, (r,i)=>`
+                <td>${i}</td><td>${r.names||''}</td><td>${r.route||''}</td><td>${r.airline_fac_agency||''}</td><td>${r.pnr_ref||''}</td>
+                <td>${Number(r.net_fare||0).toFixed(2)}</td><td>${Number(r.paid||0).toFixed(2)}</td><td>${Number(r.cmm||0).toFixed(2)}</td><td>${Number(r.total_paid||0).toFixed(2)}</td>
+                <td>${r.date_issue||''}</td><td>${r.date_departure||''}</td><td>${r.payment_status||''}</td>
+              `);
+              if (pageInfo) pageInfo.textContent = `Showing ${(page-1)*pageSize+1}-${Math.min(page*pageSize,total)} of ${total}`;
+            }
+            async function loadCargoCenter(){
+              const loading = document.getElementById('cargoLoadingC');
+              const body = document.getElementById('cargoTableBodyC');
+              try{ if (loading) loading.style.display='block'; const d=await fetchJSON('/api/cargo'); DATASETS.cargo=d.cargo||[]; renderCargo();
+              } catch(e){ alert('Failed to load cargo: '+(e.message||e)); } finally{ if (loading) loading.style.display='none'; }
+            }
+            function renderCargo(){
+              const body = document.getElementById('cargoTableBodyC');
+              const pageInfo = document.getElementById('cargoPageInfo');
+              const from = document.getElementById('rep_from').value; const to = document.getElementById('rep_to').value;
+              const filtered = DATASETS.cargo.filter(r=> inRange(r.created_at||r.requested_date, from, to));
+              const pageSize = parseInt(document.getElementById('cargoPageSize').value||STATE.cargo.size,10); STATE.cargo.size = pageSize;
+              const {slice, page, pages, total} = paginate(filtered, STATE.cargo.page, pageSize);
+              STATE.cargo.page = page;
+              setRows(body, slice, (r,i)=>`
+                <td>${i}</td><td>${r.customer_name||''}</td><td>${r.country||''}</td>
+                <td>${Number(r.net_cost||0).toFixed(2)}</td><td>${Number(r.commission||0).toFixed(2)}</td><td>${Number(r.total_paid||0).toFixed(2)}</td>
+                <td>${r.requested_date||''}</td><td>${r.payment_status||''}</td><td>${r.ref_no||''}</td>
+                <td>${r.contact_person_name||''}</td><td>${r.telephone||''}</td>
+              `);
+              if (pageInfo) pageInfo.textContent = `Showing ${(page-1)*pageSize+1}-${Math.min(page*pageSize,total)} of ${total}`;
+            }
+            async function loadVisasCenter(){
+              const loading = document.getElementById('visasLoadingC');
+              const body = document.getElementById('visasTableBodyC');
+              try{ if (loading) loading.style.display='block'; const d=await fetchJSON('/api/visas'); DATASETS.visas=d.visas||[]; renderVisas();
+              } catch(e){ alert('Failed to load visas: '+(e.message||e)); } finally{ if (loading) loading.style.display='none'; }
+            }
+            function renderVisas(){
+              const body = document.getElementById('visasTableBodyC');
+              const pageInfo = document.getElementById('visasPageInfo');
+              const from = document.getElementById('rep_from').value; const to = document.getElementById('rep_to').value;
+              const filtered = DATASETS.visas.filter(r=> inRange(r.created_at||r.requested_date, from, to));
+              const pageSize = parseInt(document.getElementById('visasPageSize').value||STATE.visas.size,10); STATE.visas.size = pageSize;
+              const {slice, page, pages, total} = paginate(filtered, STATE.visas.page, pageSize);
+              STATE.visas.page = page;
+              setRows(body, slice, (r,i)=>`
+                <td>${i}</td><td>${r.customer_name||''}</td><td>${r.country||''}</td>
+                <td>${Number(r.net_cost||0).toFixed(2)}</td><td>${Number(r.commission||0).toFixed(2)}</td><td>${Number(r.total_paid||0).toFixed(2)}</td>
+                <td>${r.requested_date||''}</td><td>${r.payment_status||''}</td><td>${r.ref_no||''}</td>
+                <td>${r.contact_person_name||''}</td><td>${r.telephone||''}</td>
+              `);
+              if (pageInfo) pageInfo.textContent = `Showing ${(page-1)*pageSize+1}-${Math.min(page*pageSize,total)} of ${total}`;
+            }
+            async function loadTransportCenter(){
+              const loading = document.getElementById('transportLoadingC');
+              try{ if (loading) loading.style.display='block'; const d=await fetchJSON('/api/transport'); DATASETS.transport=d.transport||[]; renderTransport();
+              } catch(e){ alert('Failed to load transport: '+(e.message||e)); } finally{ if (loading) loading.style.display='none'; }
+            }
+            function renderTransport(){
+              const body = document.getElementById('transportTableBodyC');
+              const pageInfo = document.getElementById('transportPageInfo');
+              const from = document.getElementById('rep_from').value; const to = document.getElementById('rep_to').value;
+              const filtered = DATASETS.transport.filter(r=> inRange(r.created_at||r.date, from, to));
+              const pageSize = parseInt(document.getElementById('transportPageSize').value||STATE.transport.size,10); STATE.transport.size = pageSize;
+              const {slice, page, pages, total} = paginate(filtered, STATE.transport.page, pageSize);
+              STATE.transport.page = page;
+              setRows(body, slice, (r,i)=>`
+                <td>${i}</td><td>${r.customer_name||''}</td><td>${r.agency_ref||''}</td><td>${r.pickup_point||''}</td><td>${r.dropoff_point||''}</td>
+                <td>${Number(r.cost||0).toFixed(2)}</td><td>${Number(r.commission||0).toFixed(2)}</td><td>${Number(r.total||0).toFixed(2)}</td>
+                <td>${r.date||''}</td><td>${r.telephone||''}</td><td>${r.vehicle||''}</td>
+              `);
+              if (pageInfo) pageInfo.textContent = `Showing ${(page-1)*pageSize+1}-${Math.min(page*pageSize,total)} of ${total}`;
+            }
+            async function loadAllReportsCenter(){ await Promise.all([loadTicketsCenter(), loadCargoCenter(), loadVisasCenter(), loadTransportCenter()]); }
+
+            // In-memory datasets for filtering/pagination/CSV
+            const DATASETS = { tickets: [], cargo: [], visas: [], transport: [] };
+            const STATE = {
+              tickets: { page: 1, size: 10 },
+              cargo: { page: 1, size: 10 },
+              visas: { page: 1, size: 10 },
+              transport: { page: 1, size: 10 }
+            };
+
+            function parseDate(s){ if(!s) return null; const d = new Date(s); return isNaN(d) ? null : d; }
+            function inRange(dateStr, fromStr, toStr){
+              const d = parseDate(dateStr); if(!d) return true; // include if no date present
+              const from = fromStr ? new Date(fromStr) : null;
+              const to = toStr ? new Date(toStr) : null;
+              if(from && d < new Date(from.toDateString())) return false;
+              if(to){ const end = new Date(to.toDateString()); end.setDate(end.getDate()+1); if(d >= end) return false; }
+              return true;
+            }
+
+            function toCSV(rows, headers, accessor){
+              const lines = [headers.join(',')];
+              rows.forEach((r, i)=>{
+                const vals = accessor(r, i+1).map(v=>`"${(v??'').toString().replace(/"/g,'""')}"`);
+                lines.push(vals.join(','));
+              });
+              return lines.join('\n');
+            }
+            function downloadCSV(filename, content){
+              const blob = new Blob([content], {type:'text/csv;charset=utf-8;'});
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
+            }
+
+            function paginate(array, page, size){
+              const total = array.length; const pages = Math.max(1, Math.ceil(total / size));
+              const p = Math.min(Math.max(1, page), pages);
+              const start = (p-1)*size; const end = start + size;
+              return { slice: array.slice(start, end), page: p, pages, total };
+            }
+
+            // Wire pagination controls and page-size changes
+            function bindPaging(entity, renderFn){
+              const prev = document.getElementById(entity+'Prev');
+              const next = document.getElementById(entity+'Next');
+              const sizeSel = document.getElementById(entity+'PageSize');
+              if (prev) prev.addEventListener('click', ()=>{ STATE[entity].page=Math.max(1, STATE[entity].page-1); renderFn(); });
+              if (next) next.addEventListener('click', ()=>{ STATE[entity].page=STATE[entity].page+1; renderFn(); });
+              if (sizeSel) sizeSel.addEventListener('change', ()=>{ STATE[entity].page=1; renderFn(); });
+            }
+            bindPaging('tickets', renderTickets);
+            bindPaging('cargo', renderCargo);
+            bindPaging('visas', renderVisas);
+            bindPaging('transport', renderTransport);
+
+            // CSV export bindings
+            function bindExport(btnId, rowsProvider, headers, accessor, filename){
+              const btn = document.getElementById(btnId);
+              if (!btn) return;
+              btn.addEventListener('click', ()=>{
+                const csv = toCSV(rowsProvider(), headers, accessor);
+                downloadCSV(filename, csv);
+              });
+            }
+            bindExport('ticketsExport', ()=>DATASETS.tickets, ['#','Names','Route','Airline/Agency','PNR','Net','Paid','CMM','Total','Issue','Departure','Status'],
+              (r,i)=>[i, r.names||'', r.route||'', r.airline_fac_agency||'', r.pnr_ref||'', Number(r.net_fare||0).toFixed(2), Number(r.paid||0).toFixed(2), Number(r.cmm||0).toFixed(2), Number(r.total_paid||0).toFixed(2), r.date_issue||'', r.date_departure||'', r.payment_status||''],
+              'tickets.csv');
+            bindExport('cargoExport', ()=>DATASETS.cargo, ['#','Customer','Country','Net','Commission','Total','Requested','Status','Ref','Contact','Phone'],
+              (r,i)=>[i, r.customer_name||'', r.country||'', Number(r.net_cost||0).toFixed(2), Number(r.commission||0).toFixed(2), Number(r.total_paid||0).toFixed(2), r.requested_date||'', r.payment_status||'', r.ref_no||'', r.contact_person_name||'', r.telephone||''],
+              'cargo.csv');
+            bindExport('visasExport', ()=>DATASETS.visas, ['#','Customer','Country','Net','Commission','Total','Requested','Status','Ref','Contact','Phone'],
+              (r,i)=>[i, r.customer_name||'', r.country||'', Number(r.net_cost||0).toFixed(2), Number(r.commission||0).toFixed(2), Number(r.total_paid||0).toFixed(2), r.requested_date||'', r.payment_status||'', r.ref_no||'', r.contact_person_name||'', r.telephone||''],
+              'visas.csv');
+            bindExport('transportExport', ()=>DATASETS.transport, ['#','Customer','Agency Ref','Pickup','Dropoff','Cost','Commission','Total','Date','Telephone','Vehicle'],
+              (r,i)=>[i, r.customer_name||'', r.agency_ref||'', r.pickup_point||'', r.dropoff_point||'', Number(r.cost||0).toFixed(2), Number(r.commission||0).toFixed(2), Number(r.total||0).toFixed(2), r.date||'', r.telephone||'', r.vehicle||''],
+              'transport.csv');
+
+            // PDF export of full dataset (not just filtered)
+            function bindExportPDF(btnId, rowsProvider, headers, accessor, filename){
+              const btn = document.getElementById(btnId);
+              if (!btn) return;
+              btn.addEventListener('click', ()=>{
+                const JsPDF = getJsPDFCtor();
+                if (!JsPDF) { alert('PDF library not loaded.'); return; }
+                const doc = new JsPDF('l','pt','a4');
+                const rows = rowsProvider().map((r,i)=>accessor(r,i+1));
+                doc.text(filename.replace('.pdf','').toUpperCase() + ' Report', 40, 30);
+                renderRowsToDoc(doc, headers, rows);
+                doc.save(filename);
+              });
+            }
+            bindExportPDF('ticketsExportPDF', ()=>DATASETS.tickets, ['#','Names','Route','Airline/Agency','PNR','Net','Paid','CMM','Total','Issue','Departure','Status'],
+              (r,i)=>[i, r.names||'', r.route||'', r.airline_fac_agency||'', r.pnr_ref||'', Number(r.net_fare||0).toFixed(2), Number(r.paid||0).toFixed(2), Number(r.cmm||0).toFixed(2), Number(r.total_paid||0).toFixed(2), r.date_issue||'', r.date_departure||'', r.payment_status||''],
+              'tickets.pdf');
+            bindExportPDF('cargoExportPDF', ()=>DATASETS.cargo, ['#','Customer','Country','Net','Commission','Total','Requested','Status','Ref','Contact','Phone'],
+              (r,i)=>[i, r.customer_name||'', r.country||'', Number(r.net_cost||0).toFixed(2), Number(r.commission||0).toFixed(2), Number(r.total_paid||0).toFixed(2), r.requested_date||'', r.payment_status||'', r.ref_no||'', r.contact_person_name||'', r.telephone||''],
+              'cargo.pdf');
+            bindExportPDF('visasExportPDF', ()=>DATASETS.visas, ['#','Customer','Country','Net','Commission','Total','Requested','Status','Ref','Contact','Phone'],
+              (r,i)=>[i, r.customer_name||'', r.country||'', Number(r.net_cost||0).toFixed(2), Number(r.commission||0).toFixed(2), Number(r.total_paid||0).toFixed(2), r.requested_date||'', r.payment_status||'', r.ref_no||'', r.contact_person_name||'', r.telephone||''],
+              'visas.pdf');
+            bindExportPDF('transportExportPDF', ()=>DATASETS.transport, ['#','Customer','Agency Ref','Pickup','Dropoff','Cost','Commission','Total','Date','Telephone','Vehicle'],
+              (r,i)=>[i, r.customer_name||'', r.agency_ref||'', r.pickup_point||'', r.dropoff_point||'', Number(r.cost||0).toFixed(2), Number(r.commission||0).toFixed(2), Number(r.total||0).toFixed(2), r.date||'', r.telephone||'', r.vehicle||''],
+              'transport.pdf');
+
+            // Ensure preview loads on tab click (tickets, cargo, visas, transport)
+            const reportsTabsEl = document.getElementById('reportsTabs');
+            if (reportsTabsEl) {
+              reportsTabsEl.addEventListener('shown.bs.tab', (e) => {
+                const target = e.target.getAttribute('data-bs-target');
+                if (target === '#cargoPaneC') {
+                  if (DATASETS.cargo.length === 0) { loadCargoCenter(); } else { renderCargo(); }
+                } else if (target === '#visasPaneC') {
+                  if (DATASETS.visas.length === 0) { loadVisasCenter(); } else { renderVisas(); }
+                } else if (target === '#transportPaneC') {
+                  if (DATASETS.transport.length === 0) { loadTransportCenter(); } else { renderTransport(); }
+                } else if (target === '#ticketsPaneC') {
+                  if (DATASETS.tickets.length === 0) { loadTicketsCenter(); } else { renderTickets(); }
+                }
+              });
+            }
+        </script>
