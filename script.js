@@ -26,6 +26,15 @@ function showRegisterForm() {
     registerContainer.style.display = 'block';
 }
 
+// Helper function to get auth headers
+function getAuthHeaders() {
+    const token = localStorage.getItem('token');
+    return {
+        'Content-Type': 'application/json',
+        ...(token && { 'Authorization': `Bearer ${token}` })
+    };
+}
+
 // Connect Register Form to Flask backend
 async function handleRegister(event) {
     event.preventDefault();
@@ -73,6 +82,7 @@ async function handleLogin(event) {
         const res = await fetch('http://127.0.0.1:5000/api/signin', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
+            credentials: 'include', // Important: Include cookies
             body: JSON.stringify(email ? {email, password} : {username, password})
         });
         const data = await res.json();
@@ -80,10 +90,11 @@ async function handleLogin(event) {
             localStorage.setItem('token', data.token);
             localStorage.setItem('userData', JSON.stringify({
                 username: data.user,
-                email: email
+                email: email,
+                role: data.role
             }));
             // Redirect to dashboard
-            window.location.href = 'dashboard.html';
+            window.location.href = '/admin/dashboard';
         } else {
             alert(data.error || 'Sign In failed');
         }
@@ -161,6 +172,7 @@ document.getElementById('signinForm').addEventListener('submit', async function(
         const res = await fetch('http://127.0.0.1:5000/api/signin', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
+            credentials: 'include', // Important: Include cookies
             body: JSON.stringify({email, password})
         });
         const data = await res.json();
@@ -168,10 +180,11 @@ document.getElementById('signinForm').addEventListener('submit', async function(
             localStorage.setItem('token', data.token);
             localStorage.setItem('userData', JSON.stringify({
                 username: data.user,
-                email: email
+                email: email,
+                role: data.role
             }));
             // Redirect to dashboard
-            window.location.href = 'dashboard.html';
+            window.location.href = '/admin/dashboard';
         } else {
             alert(data.error || 'Sign In failed');
         }

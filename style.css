@@ -596,6 +596,7 @@ body::before {
     display: flex;
     min-height: 100vh;
     background: #f8f9fa;
+    overflow: hidden;
 }
 
 /* Sidebar Styles */
@@ -675,9 +676,9 @@ body::before {
 /* Main Content */
 .main-content {
     flex: 1;
-    padding: 20px;
+    padding: 0 20px 20px 20px;
     background: #f8f9fa;
-    overflow-y: auto;
+    overflow: hidden;
 }
 
 /* Top Bar */
